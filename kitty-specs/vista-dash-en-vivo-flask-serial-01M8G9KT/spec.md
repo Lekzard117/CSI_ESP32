@@ -147,7 +147,7 @@ Como administrador, quiero distinguir claramente el índice de subportadora, los
 ## Assumptions
 
 - El servidor existente ya publica una instantánea del vector I/Q parseado y la vista la consume sin modificarla.
-- La vista se sirve dentro de la aplicación existente; no se despliega un servicio independiente en esta misión.
+- La vista se ejecuta como un proceso Dash independiente en la misma máquina de bancada y consulta la aplicación Flask existente; no se monta en el ciclo de vida de `create_app()`.
 - El administrador accede a la vista desde el mismo entorno de bancada donde ocurre la captura.
 - El flujo CSI puede estar activo antes de que la vista se abra; la vista no es responsable de iniciarlo.
 - La calibración puede cambiar durante la sesión sin que cambie el contrato de lo observado: I/Q parseado.
