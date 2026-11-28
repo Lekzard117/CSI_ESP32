@@ -206,9 +206,9 @@ Architectural decision already locked: the future raw-serial source must impleme
      - `non_monotonic_timestamps` when any timestamp is less than its predecessor;
      - `timestamp_in_future` when the newest timestamp exceeds `now_epoch`;
      - `stale_snapshot` when status is `stale`.
-  4. For malformed dimensions, still return a DTO with `status=stale` if any prior data can be represented; if dimensions are unusable, return `no_data` with `lag_mismatch` and zeroed shape. Never fill missing values with synthetic zeros.
+  4. For malformed dimensions, return `no_data` with warning `lag_mismatch` and `shape == (0, 0)`. `stale` is reserved exclusively for `age_seconds > 2.0` from step 2; it must not imply that this stateless provider retained prior data. Retention of the last valid snapshot belongs to the Dash client's `LastValidCache` (see T013). Never fill missing values with synthetic zeros.
   5. Log warnings at `logging.WARNING` but do not raise for data anomalies; the endpoint must stay available.
-- **Notes**: The `warming_up` state is not an error. Keep the distinction between “not enough frames yet” and “frames stopped arriving” because the client treats them differently in the status label.
+- **Notes**: The `warming_up` state is not an error. Keep the distinction between “not enough frames yet” and “frames stopped arriving” because the client treats them differently in the status label. Keep the provider stateless: it classifies only the payload it is given and never serves a remembered matrix.
 
 ---
 
@@ -235,7 +235,7 @@ Architectural decision already locked: the future raw-serial source must impleme
 - **Parallel?**: Yes with T004 at design time; implement sequentially in one file.
 - **Steps**:
   1. Test `stale`: newest timestamp older than `STALE_AFTER_SECONDS` → `status == stale`, `age_seconds > 2`, warning `stale_snapshot`, amplitudes still present.
-  2. Test `lag_mismatch`: timestamps length differs from frame count → warning `lag_mismatch`; DTO remains valid and JSON-serializable.
+  2. Test `lag_mismatch`: timestamps length differs from frame count → warning `lag_mismatch`, `status == no_data`, `shape == (0, 0)`; DTO remains valid and JSON-serializable. Assert no prior matrix is returned or fabricated by the stateless provider.
   3. Test `non_monotonic_timestamps` and `timestamp_in_future` warnings.
   4. Test that `CsiWindowViewSource` accepts an injected `state` object and does not import `flask_serial.state.app_state` at module import time in a way that makes tests fail when state is absent.
   5. Test the extension seam: define a local class with `get_snapshot()` returning a `ViewSnapshot` and assert it satisfies `isinstance(source, ViewSource)` via `runtime_checkable`, proving a future `RawSerialViewSource` can be dropped in.

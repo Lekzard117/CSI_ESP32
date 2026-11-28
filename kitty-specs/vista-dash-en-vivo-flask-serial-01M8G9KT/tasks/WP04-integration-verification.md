@@ -149,7 +149,8 @@ This WP owns only `tests/views/test_integration.py`. Do not edit production code
   3. Assert endpoint payload `status == "stale"`, `age_seconds > 2.0`, and warning `stale_snapshot`.
   4. Assert callback status children contains `desactualizado (10 s)` or equivalent text including the age number.
   5. Assert the cached snapshot matrix equals the prior valid matrix, not a newly fabricated one.
-  6. Assert `CSI_VIEW_POLL_MS` default is 500 in the built Dash app, satisfying the 10-updates/s readability goal without flicker.
+  6. Assert `CSI_VIEW_POLL_MS` default is 500 in the built Dash app.
+  7. Build a second app with `CSI_VIEW_POLL_MS=100` and assert `dcc.Interval.interval == 100` (the NFR-002 upper bound of 10 updates/s). Invoke its `app.view_update` three times with alternating valid payloads, asserting the retained matrix is always the latest valid one, status stays readable (`en vivo`), and no synthetic values appear.
 - **Notes**: Avoid `sleep`; only manipulate timestamps. If rounding differs, assert the integer age with a small tolerance.
 
 ---
@@ -181,6 +182,8 @@ This WP owns only `tests/views/test_integration.py`. Do not edit production code
   3. If all pass, add a short module docstring line such as `Verified: pytest tests/views -q — N passed` using the actual count.
   4. Append an Activity Log entry with the UTC timestamp, agent id, command and result.
   5. Confirm no hardware serial port was opened during the suite.
+  6. Perform one empirical NFR-005 check with the existing stubs: invoke `app.view_update` 20 times at `CSI_VIEW_POLL_MS=100` against the stub fetcher and stub serial source; record total and maximum callback duration plus the stub's delivered frame count in the Activity Log. Compare with a baseline run without the view callback: frame counts must match and the view run must add no acquisition delay greater than 1 s.
+  7. Add one module docstring line naming the recorded timings so reviewers can see NFR-005 was checked empirically; route inspection alone is not sufficient.
 - **Notes**: This is the only runtime execution step in the WP; keep it reproducible.
 
 ---
@@ -188,9 +191,9 @@ This WP owns only `tests/views/test_integration.py`. Do not edit production code
 ## Test Strategy (required)
 
 - Command: `pytest tests/views -q`
-- Required scenarios: wiring, freshness, stale transition, initial no-data, network error, `port_change`, no synthetic matrices, no control routes.
+- Required scenarios: wiring, freshness, stale transition, initial no-data, network error, `port_change`, no synthetic matrices, no control routes, 100 ms polling upper bound.
 - Fixtures: local stubs and Flask `test_client`; Dash callback invoked through `app.view_update`.
-- Validation: all tests must pass with no ESP32 connected.
+- Validation: all tests must pass with no ESP32 connected; NFR-005 timings recorded per T020.
 
 ---
 

@@ -129,7 +129,8 @@ This WP owns only three documentation files. Do not edit `spec.md`, `plan.md`, `
   4. State that Dash binds to `127.0.0.1` only and that stopping it does not stop acquisition.
   5. Update the verification section to include the exact command `pytest tests/views -q` and the four expected checks from the existing document, adding `port_change` and `network_error` to the cache-retention check.
   6. Add a short “Solo observación” note: no start/stop/reset/port commands are exposed by the view.
-  7. Keep all commands copy-pasteable from the repository root.
+  7. Keep (do not duplicate) the two manual verification sections already present in the draft quickstart: “Verificación empírica de no interferencia (NFR-005)” and “Checklist de sesión de calibración (SC-003)”. They must retain the 30 s with/without-Dash comparison and the 9-of-10 visual-confirmation record.
+  8. Keep all commands copy-pasteable from the repository root.
 - **Notes**: Do not change the spec's scope; this is documentation of behavior already implemented.
 
 ---

@@ -211,7 +211,7 @@ Locked decisions:
      - detect `port_change` when a valid payload's `port` differs from the cached snapshot's `port`; keep the old snapshot and set `reason = "port_change"`;
      - never replace retained data with zeros or synthesized matrices.
   10. Assign the inner callback function to `app.view_update` as a test seam (e.g. `app.view_update = update_view`) so tests can invoke it directly without a browser.
-- **Notes**: Polling every 500 ms with a 1 s HTTP timeout satisfies the ≤2 s freshness goal while remaining readable at 10 updates/s. Do not add animation or transitions that flicker.
+- **Notes**: The default 500 ms interval with a 1 s HTTP timeout satisfies the ≤2 s freshness goal. `CSI_VIEW_POLL_MS` may be set to 100 ms (10 updates/s, the NFR-002 upper bound); T018 verifies that case stays readable and never fabricates data. Do not add animation or transitions that flicker.
 
 ---
 

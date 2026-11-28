@@ -214,7 +214,7 @@ T016 Assert no acquisition controls and no processing in the layout (WP03)
 
 **Prompt file**: `tasks/WP04-integration-verification.md`
 
-**Estimated prompt size**: ~232 lines
+**Estimated prompt size**: ~235 lines
 
 **Subtask count**: 4
 
@@ -240,7 +240,7 @@ T020 Execute full `tests/views` suite and record outcome (WP04)
 
 #### Dependencies
 
-- WP01, WP02 y WP03 completos.
+- Solo WP03 completo; las dependencias anteriores ya están cubiertas por esa cadena.
 
 #### Risks
 
@@ -261,7 +261,7 @@ T020 Execute full `tests/views` suite and record outcome (WP04)
 
 **Prompt file**: `tasks/WP05-operational-documentation-sync.md`
 
-**Estimated prompt size**: ~211 lines
+**Estimated prompt size**: ~212 lines
 
 **Subtask count**: 3
 
@@ -319,7 +319,7 @@ Todos los FR-001..FR-009 quedan mapeados al menos una vez.
 
 - 23 subtasks asignados exactamente a un WP.
 - 5 WPs con 5, 5, 6, 4 y 3 subtasks respectivamente; ninguno supera 10.
-- Prompt size estimado: 292, 267, 315, 232 y 211 líneas (promedio 263); ninguno supera 700.
+- Prompt size estimado: 292, 267, 315, 235 y 212 líneas (promedio 264); ninguno supera 700.
 - Dependencies explícitas entre WPs.
 - `owned_files` disjuntos por WP.
 - FRs cubiertos según `spec.md` y `plan.md`.
