@@ -1,7 +1,7 @@
 {
-  "event_count": 5,
-  "last_event_id": "01M8GD21MMQW5SJE3KYDJ2S53B",
-  "materialized_at": "2026-11-28T06:21:39.348493+00:00",
+  "event_count": 7,
+  "last_event_id": "01M8GEY43FTDPNBBZX5CK77DYZ",
+  "materialized_at": "2026-11-28T06:54:27.950178+00:00",
   "mission_number": "",
   "mission_slug": "vista-dash-en-vivo-flask-serial-01M8G9KT",
   "mission_type": "software-dev",
@@ -12,17 +12,20 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 0,
+    "in_progress": 1,
     "in_review": 0,
-    "planned": 5
+    "planned": 4
   },
   "work_packages": {
     "WP01": {
-      "actor": "finalize-tasks",
+      "actor": "opencode",
+      "agent": "opencode",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01M8GD1BVQ5V9SRG6QSQ2SEDEJ",
-      "last_transition_at": "2026-11-28T06:21:17.047300+00:00"
+      "lane": "in_progress",
+      "last_event_id": "01M8GEY43FTDPNBBZX5CK77DYZ",
+      "last_transition_at": "2026-11-28T06:54:27.950178+00:00",
+      "shell_pid": 48725,
+      "shell_pid_created_at": "1795841309.11"
     },
     "WP02": {
       "actor": "finalize-tasks",
