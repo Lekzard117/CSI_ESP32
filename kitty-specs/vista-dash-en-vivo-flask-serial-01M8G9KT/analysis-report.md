@@ -4,7 +4,7 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: vista-dash-en-vivo-flask-serial-01M8G9KT
 mission_id: 01M8G9KTJ56B5DD0DFNKKEVBWY
-generated_at: '2026-11-28T06:37:55.561412+00:00'
+generated_at: '2026-11-28T06:42:47.162055+00:00'
 analyzer_agent: opencode
 input_artifacts:
   spec.md:
@@ -15,34 +15,18 @@ input_artifacts:
     sha256: f8ce65f2d0ea90537a5b4506f9eb8949feaf146325e3489f38a62021640941b0
   tasks.md:
     path: kitty-specs/vista-dash-en-vivo-flask-serial-01M8G9KT/tasks.md
-    sha256: 8e30ae15ea6a85f3534b246a32afd13b299a15ba17b2437497d4d59aadf1a3b1
+    sha256: a7651e3c9b954dbfeb9baa90e481bcd9b6fd5c078ab735cc0c098996160fc1ac
   charter:
     path: .kittify/charter/charter.md
     sha256: 87fdf612bf95a4782a5ba786713205a51039936b6f61ceb4fb4495c6c238bb8b
 verdict: ready
 issue_counts:
   critical: 0
-  high: 0
+  medium: 0
   low: 2
-  medium: 4
+  high: 0
   info: 0
 findings:
-- id: A2
-  severity: medium
-  category: coverage
-  summary: NFR-002 exige hasta 10 actualizaciones/s, pero el polling por defecto es 500 ms y la prueba solo verifica ese valor.
-- id: A3
-  severity: medium
-  category: coverage
-  summary: NFR-005 no tiene verificación empírica de no interferencia, aunque el charter exige verificaciones empíricas.
-- id: A4
-  severity: medium
-  category: ambiguity
-  summary: WP01 T003 habla de conservar 'datos previos' en el proveedor, pero el proveedor es stateless y la caché es del cliente.
-- id: A5
-  severity: medium
-  category: coverage
-  summary: SC-003 (9/10 sesiones de calibración) no tiene una verificación planificada.
 - id: A6
   severity: low
   category: ambiguity
@@ -57,15 +41,15 @@ findings:
 
 | ID | Category | Severity | Location(s) | Summary | Recommendation |
 |----|----------|----------|-------------|---------|----------------|
-| A2 | Coverage | MEDIUM | `spec.md:L106`; `plan.md:L29`; `WP03:T013,T018`; `contracts/dash-polling.md:L10` | NFR-002 exige legibilidad con hasta 10 actualizaciones/s, pero el intervalo por defecto es 500 ms (2/s) y la única prueba verifica ese valor por defecto. | Añadir un caso de prueba con `CSI_VIEW_POLL_MS=100` que verifique estabilidad de componentes y conservación de caché; documentar 100 ms como límite superior soportado. |
-| A3 | Coverage | MEDIUM | `spec.md:L109`; `.kittify/charter/charter.md:L9-L14`; `WP04:T020` | NFR-005 promete no retrasar la captura más de 1 s, pero la verificación se limita a ejecutar pytest y confirmar que no se abre un puerto serial. El charter pide verificaciones empíricas. | Registrar una comprobación manual/empírica en `quickstart.md` (comparar captura con y sin vista abierta) o añadir una prueba de tiempo con stub que mida el coste del endpoint. |
-| A4 | Ambiguity | MEDIUM | `WP01:T003`; `data-model.md:L39-L47` | T003 indica que ante dimensiones malformadas se puede devolver `stale` si "any prior data can be represented", pero `CsiWindowViewSource` es stateless; la conservación del último válido ocurre en `LastValidCache` del cliente. | Reescribir T003: anomalías de dimensión producen `no_data` con warning `lag_mismatch` en el servidor; `stale` se reserva para antigüedad > 2 s y la retención la hace el callback Dash. |
-| A5 | Coverage | MEDIUM | `spec.md:L135`; `tasks.md:Requirement Coverage Summary` | SC-003 depende de que el administrador confirme visualmente estabilidad en 9 de 10 sesiones, pero ningún WP define cómo registrar esa evidencia. | Documentar SC-003 como validación manual en `quickstart.md` y pedal WP05 con una checklist de sesión, sin convertirla en gate automático. |
 | A6 | Ambiguity | LOW | `WP03:T012,T016` | T012 crea `dcc.Dropdown(id="frame-selector")` como selector de solo lectura, mientras la nota de T016 dice que una refactorización futura que necesite un selector de solo lectura debe añadirlo a la lista permitida. | Aclarar que el frame-selector actual está permitido y que la lista prohibida se refiere solo a controles de adquisición. |
 | A7 | Ambiguity | LOW | `contracts/views-latest.openapi.yaml:L25-L30` | La descripción del 404 dice "Puerto desconocido", pero la misma línea indica que un puerto desconocido se reporta como `status=no_data` con 200. | Reformular: "404 solo para `port` vacío o inválido; puerto sin window se reporta como 200/no_data". |
 
 **Resolved since previous analysis:**
-- A1 (HIGH) quedó resuelto: `spec.md`, `research.md` y `WP01` ahora definen el vector como la instantánea publicada, con compensación AGC en `1` o `0`, sin que la vista aplique calibración propia.
+- A1 (HIGH): `spec.md`, `research.md` y `WP01` definen el vector como la instantánea publicada, con compensación AGC en `1` o `0`, sin que la vista aplique calibración propia.
+- A2 (MEDIUM): `WP03:T013` documenta 100 ms como límite de NFR-002 y `WP04:T018` añade la prueba con `CSI_VIEW_POLL_MS=100` y verificación de caché sin valores sintéticos.
+- A3 (MEDIUM): `WP04:T020` añade una comprobación empírica de no interferencia con timings y conteo de frames; `quickstart.md` incorpora la comparación de 30 s con/sin Dash.
+- A4 (MEDIUM): `WP01:T003` y `T005` ahora definen `stale` solo por antigüedad > 2 s, `no_data`/`lag_mismatch` para dimensiones malformadas, y dejan la retención explícitamente en `LastValidCache` del cliente.
+- A5 (MEDIUM): `quickstart.md` y `WP05:T021` incorporan la checklist manual de SC-003 con registro de 9 de 10 sesiones, sin convertirla en gate automático.
 
 **Coverage Summary Table:**
 
@@ -73,22 +57,22 @@ findings:
 |-----------------|-----------|----------|-------|
 | FR-001 mostrar I/Q parseado | Sí | T001,T002,T011,T012,T013 | Cubierto; la vista observa la instantánea publicada. |
 | FR-002 ventana temporal | Sí | T011,T012,T013,T017 | Cubierto. |
-| FR-003 conservar último válido | Sí | T006,T013,T017,T019 | Cubierto; A4 pide precisar responsabilidad servidor/cliente. |
+| FR-003 conservar último válido | Sí | T006,T013,T017,T019 | Cubierto; A4 resuelto: servidor stateless, caché en cliente. |
 | FR-004 indicar antigüedad | Sí | T006,T013,T018,T019 | Cubierto. |
 | FR-005 identificar subportadora/I/Q | Sí | T001,T004,T012,T015 | Cubierto. |
 | FR-006 no alterar señal | Sí | T001,T002,T006,T016 | Cubierto: la vista no aplica calibración ni transformación. |
-| FR-007 sin control de adquisición | Sí | T006,T010,T016,T019 | Cubierto; A6 es wording. |
+| FR-007 sin control de adquisición | Sí | T006,T010,T016,T019 | Cubierto. |
 | FR-008 ausencia inicial | Sí | T006,T009,T019 | Cubierto. |
 | FR-009 amplitud cruda derivada | Sí | T001,T002,T012,T015 | Cubierto. |
 | NFR-001 frescura ≤ 2 s | Sí | T013,T018 | Cubierto. |
-| NFR-002 10 actualizaciones/s | Sí | T013,T018 | Cubierto superficialmente; ver A2. |
+| NFR-002 10 actualizaciones/s | Sí | T013,T018 | Cubierto: caso límite de 100 ms añadido. |
 | NFR-003 sin datos sintéticos | Sí | T009,T017,T019 | Cubierto. |
 | NFR-004 independencia de calibración | Sí | T001,T005,T021,T023 | Cubierto: AGC `1` o `0` no cambia el contrato observado. |
-| NFR-005 no interferencia | Sí | T020 | Cubierto solo por ejecución de tests; ver A3. |
+| NFR-005 no interferencia | Sí | T020 | Cubierto con verificación empírica planificada. |
 
 **Charter Alignment Issues:**
-- No hay violación CRITICAL del charter. El plan respeta "sin framework de testing formal" usando pytest como verificación ligera y no introduce gates de CI.
-- Se registra una tensión MEDIUM con el estándar de verificación empírica del charter en A3.
+- No hay violación CRITICAL del charter.
+- La tensión previa con la verificación empírica del charter quedó resuelta en A3.
 
 **Unmapped Tasks:**
 - Ninguno. Los 23 subtasks aparecen en exactamente un WP y todos los WPs tienen `requirement_refs`.
@@ -97,14 +81,13 @@ findings:
 - Total Requirements: 14 (9 FR + 5 NFR)
 - Total Tasks: 23
 - Coverage %: 100
-- Ambiguity Count: 3
+- Ambiguity Count: 2
 - Duplication Count: 0
 - Critical Issues Count: 0
 
 **Next Actions:**
-- Tratar A2, A3, A4 y A5 con ediciones manuales de `tasks.md`/`quickstart.md`/WP prompts; no hace falta regenerar todos los artefactos si no cambia el alcance.
-- A6 y A7 son mejoras de redacción que pueden aplicarse junto con WP05.
-- Comando sugerido tras resolver hallazgos: `/spec-kitty.analyze --mission vista-dash-en-vivo-flask-serial-01M8G9KT` para regenerar el reporte, y después `/spec-kitty.implement --mission vista-dash-en-vivo-flask-serial-01M8G9KT`.
+- A6 y A7 son mejoras de redacción no bloqueantes, asignables a WP05.
+- Comando sugerido: `/spec-kitty.implement --mission vista-dash-en-vivo-flask-serial-01M8G9KT`.
 
 **Offer Remediation**
-Should all of these findings be addressed before moving on to implementation? I can suggest concrete remediation edits for the findings you want to resolve. No edits were applied by `/analyze` beyond persisting this report.
+Los hallazgos bloqueantes y de cobertura ya están resueltos. Solo quedan dos ambigüedades LOW de redacción. No se aplicaron ediciones de código durante el análisis.
