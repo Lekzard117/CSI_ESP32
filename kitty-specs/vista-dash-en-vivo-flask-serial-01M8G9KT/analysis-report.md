@@ -4,12 +4,12 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: vista-dash-en-vivo-flask-serial-01M8G9KT
 mission_id: 01M8G9KTJ56B5DD0DFNKKEVBWY
-generated_at: '2026-11-28T06:28:03.928116+00:00'
+generated_at: '2026-11-28T06:37:55.561412+00:00'
 analyzer_agent: opencode
 input_artifacts:
   spec.md:
     path: kitty-specs/vista-dash-en-vivo-flask-serial-01M8G9KT/spec.md
-    sha256: ff8b867e85e43f1855118363f898ebb8eb7a4646c9358d427b8ee018d8db709c
+    sha256: a6aff2deb3e41a63872a1a1a7b5ae930b173c2da1793e364c1e2f3a8e574a3db
   plan.md:
     path: kitty-specs/vista-dash-en-vivo-flask-serial-01M8G9KT/plan.md
     sha256: f8ce65f2d0ea90537a5b4506f9eb8949feaf146325e3489f38a62021640941b0
@@ -19,18 +19,14 @@ input_artifacts:
   charter:
     path: .kittify/charter/charter.md
     sha256: 87fdf612bf95a4782a5ba786713205a51039936b6f61ceb4fb4495c6c238bb8b
-verdict: blocked
+verdict: ready
 issue_counts:
-  medium: 4
-  high: 1
   critical: 0
+  high: 0
   low: 2
+  medium: 4
   info: 0
 findings:
-- id: A1
-  severity: high
-  category: inconsistency
-  summary: La promesa de I/Q pre-calibración no puede garantizarse si compensate_agc=True aguas arriba.
 - id: A2
   severity: medium
   category: coverage
@@ -61,7 +57,6 @@ findings:
 
 | ID | Category | Severity | Location(s) | Summary | Recommendation |
 |----|----------|----------|-------------|---------|----------------|
-| A1 | Inconsistency | HIGH | `spec.md:L8,L105-L108,L123`; `plan.md:L20,L108`; `research.md:L20` | La spec define el vector I/Q como previo a cualquier calibración y NFR-004 promete que cambios de calibración no alteran lo mostrado, pero la fuente es `CsiWindowSnapshot.subcarriers`, producido por `CsiFrame.from_csi_data()` que aplica AGC cuando `compensate_agc=True`. El plan solo observa que el default es `False`; no lo garantiza. | Antes de implementar, fijar y verificar `compensate_agc=False` para la ruta de vista, o enmendar la spec para decir "snapshot tal como se publica" en lugar de "pre-calibración". Si se cambia el requisito, volver a `/spec-kitty.specify`. |
 | A2 | Coverage | MEDIUM | `spec.md:L106`; `plan.md:L29`; `WP03:T013,T018`; `contracts/dash-polling.md:L10` | NFR-002 exige legibilidad con hasta 10 actualizaciones/s, pero el intervalo por defecto es 500 ms (2/s) y la única prueba verifica ese valor por defecto. | Añadir un caso de prueba con `CSI_VIEW_POLL_MS=100` que verifique estabilidad de componentes y conservación de caché; documentar 100 ms como límite superior soportado. |
 | A3 | Coverage | MEDIUM | `spec.md:L109`; `.kittify/charter/charter.md:L9-L14`; `WP04:T020` | NFR-005 promete no retrasar la captura más de 1 s, pero la verificación se limita a ejecutar pytest y confirmar que no se abre un puerto serial. El charter pide verificaciones empíricas. | Registrar una comprobación manual/empírica en `quickstart.md` (comparar captura con y sin vista abierta) o añadir una prueba de tiempo con stub que mida el coste del endpoint. |
 | A4 | Ambiguity | MEDIUM | `WP01:T003`; `data-model.md:L39-L47` | T003 indica que ante dimensiones malformadas se puede devolver `stale` si "any prior data can be represented", pero `CsiWindowViewSource` es stateless; la conservación del último válido ocurre en `LastValidCache` del cliente. | Reescribir T003: anomalías de dimensión producen `no_data` con warning `lag_mismatch` en el servidor; `stale` se reserva para antigüedad > 2 s y la retención la hace el callback Dash. |
@@ -69,23 +64,26 @@ findings:
 | A6 | Ambiguity | LOW | `WP03:T012,T016` | T012 crea `dcc.Dropdown(id="frame-selector")` como selector de solo lectura, mientras la nota de T016 dice que una refactorización futura que necesite un selector de solo lectura debe añadirlo a la lista permitida. | Aclarar que el frame-selector actual está permitido y que la lista prohibida se refiere solo a controles de adquisición. |
 | A7 | Ambiguity | LOW | `contracts/views-latest.openapi.yaml:L25-L30` | La descripción del 404 dice "Puerto desconocido", pero la misma línea indica que un puerto desconocido se reporta como `status=no_data` con 200. | Reformular: "404 solo para `port` vacío o inválido; puerto sin window se reporta como 200/no_data". |
 
+**Resolved since previous analysis:**
+- A1 (HIGH) quedó resuelto: `spec.md`, `research.md` y `WP01` ahora definen el vector como la instantánea publicada, con compensación AGC en `1` o `0`, sin que la vista aplique calibración propia.
+
 **Coverage Summary Table:**
 
 | Requirement Key | Has Task? | Task IDs | Notes |
 |-----------------|-----------|----------|-------|
-| FR-001 mostrar I/Q parseado | Sí | T001,T002,T011,T012,T013 | Cubierto; revisar A1 para fidelidad pre-calibración. |
+| FR-001 mostrar I/Q parseado | Sí | T001,T002,T011,T012,T013 | Cubierto; la vista observa la instantánea publicada. |
 | FR-002 ventana temporal | Sí | T011,T012,T013,T017 | Cubierto. |
 | FR-003 conservar último válido | Sí | T006,T013,T017,T019 | Cubierto; A4 pide precisar responsabilidad servidor/cliente. |
 | FR-004 indicar antigüedad | Sí | T006,T013,T018,T019 | Cubierto. |
 | FR-005 identificar subportadora/I/Q | Sí | T001,T004,T012,T015 | Cubierto. |
-| FR-006 no alterar señal | Sí | T001,T002,T006,T016 | Cubierto en diseño; A1 abre riesgo aguas arriba. |
+| FR-006 no alterar señal | Sí | T001,T002,T006,T016 | Cubierto: la vista no aplica calibración ni transformación. |
 | FR-007 sin control de adquisición | Sí | T006,T010,T016,T019 | Cubierto; A6 es wording. |
 | FR-008 ausencia inicial | Sí | T006,T009,T019 | Cubierto. |
 | FR-009 amplitud cruda derivada | Sí | T001,T002,T012,T015 | Cubierto. |
 | NFR-001 frescura ≤ 2 s | Sí | T013,T018 | Cubierto. |
 | NFR-002 10 actualizaciones/s | Sí | T013,T018 | Cubierto superficialmente; ver A2. |
 | NFR-003 sin datos sintéticos | Sí | T009,T017,T019 | Cubierto. |
-| NFR-004 independencia de calibración | Sí | T001,T005,T021,T023 | Cubierto como documentación; ver A1. |
+| NFR-004 independencia de calibración | Sí | T001,T005,T021,T023 | Cubierto: AGC `1` o `0` no cambia el contrato observado. |
 | NFR-005 no interferencia | Sí | T020 | Cubierto solo por ejecución de tests; ver A3. |
 
 **Charter Alignment Issues:**
@@ -104,7 +102,6 @@ findings:
 - Critical Issues Count: 0
 
 **Next Actions:**
--Resolver A1 antes de `/spec-kitty.implement`: fijar `compensate_agc=False` en la ruta de vista o enmendar la spec con `/spec-kitty.specify`.
 - Tratar A2, A3, A4 y A5 con ediciones manuales de `tasks.md`/`quickstart.md`/WP prompts; no hace falta regenerar todos los artefactos si no cambia el alcance.
 - A6 y A7 son mejoras de redacción que pueden aplicarse junto con WP05.
 - Comando sugerido tras resolver hallazgos: `/spec-kitty.analyze --mission vista-dash-en-vivo-flask-serial-01M8G9KT` para regenerar el reporte, y después `/spec-kitty.implement --mission vista-dash-en-vivo-flask-serial-01M8G9KT`.
