@@ -23,7 +23,7 @@ history:
 - timestamp: '2026-11-28T06:15:57Z'
   agent: system
   action: Prompt generated via /spec-kitty.tasks
-agent_profile: ''
+agent_profile: python-pedro
 authoritative_surface: src/flask_serial/views/
 create_intent:
 - src/flask_serial/views/__init__.py
@@ -33,6 +33,7 @@ create_intent:
 - tests/views/test_source.py
 execution_mode: code_change
 model: ''
+agent: "opencode"
 owned_files:
 - src/flask_serial/views/__init__.py
 - src/flask_serial/views/models.py
@@ -51,9 +52,11 @@ tracker_refs: []
 
 Use the `/ad-hoc-profile-load` skill to load the agent profile specified in the frontmatter (or any user-defined profile), and behave according to its guidance before parsing the rest of this prompt.
 
-- **Profile**: `""` — if empty, list profiles and choose the best match for an `implement` task over `src/flask_serial/views/`.
+- **Profile**: `python-pedro`
 - **Role**: `implementer`
 - **Agent/tool**: `opencode`
+
+Selected from the built-in `agent_profiles` pack because this WP is Python implementation over `src/flask_serial/views/` with pytest tests.
 
 If no profile is specified, run `spec-kitty agent profile list` and select the best match for this work package's `task_type` and `authoritative_surface`.
 

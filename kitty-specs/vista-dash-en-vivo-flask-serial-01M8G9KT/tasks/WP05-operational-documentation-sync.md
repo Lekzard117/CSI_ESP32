@@ -18,16 +18,17 @@ history:
 - timestamp: '2026-11-28T06:15:57Z'
   agent: system
   action: Prompt generated via /spec-kitty.tasks
-agent_profile: ''
+agent_profile: scribe-sally
 authoritative_surface: kitty-specs/vista-dash-en-vivo-flask-serial-01M8G9KT/
 create_intent: []
 execution_mode: planning_artifact
 model: ''
+agent: "opencode"
 owned_files:
 - kitty-specs/vista-dash-en-vivo-flask-serial-01M8G9KT/quickstart.md
 - kitty-specs/vista-dash-en-vivo-flask-serial-01M8G9KT/contracts/dash-polling.md
 - kitty-specs/vista-dash-en-vivo-flask-serial-01M8G9KT/data-model.md
-role: implementer
+role: documentarian
 tags: []
 task_type: planning_artifact
 tracker_refs: []
@@ -39,9 +40,11 @@ tracker_refs: []
 
 Use the `/ad-hoc-profile-load` skill to load the agent profile specified in the frontmatter (or any user-defined profile), and behave according to its guidance before parsing the rest of this prompt.
 
-- **Profile**: `""` — if empty, list profiles and choose the best match for a documentation/planning task under `kitty-specs/`.
-- **Role**: `implementer`
+- **Profile**: `scribe-sally`
+- **Role**: `documentarian`
 - **Agent/tool**: `opencode`
+
+Selected from the built-in `agent_profiles` pack because this WP only maintains traceable operational documentation under `kitty-specs/`.
 
 If no profile is specified, run `spec-kitty agent profile list` and select the best match for this work package's `task_type` and `authoritative_surface`.
 

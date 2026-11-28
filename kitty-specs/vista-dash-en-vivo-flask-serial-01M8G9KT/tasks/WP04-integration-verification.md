@@ -22,12 +22,13 @@ history:
 - timestamp: '2026-11-28T06:15:57Z'
   agent: system
   action: Prompt generated via /spec-kitty.tasks
-agent_profile: ''
+agent_profile: python-pedro
 authoritative_surface: tests/views/
 create_intent:
 - tests/views/test_integration.py
 execution_mode: code_change
 model: ''
+agent: "opencode"
 owned_files:
 - tests/views/test_integration.py
 role: implementer
@@ -42,9 +43,11 @@ tracker_refs: []
 
 Use the `/ad-hoc-profile-load` skill to load the agent profile specified in the frontmatter (or any user-defined profile), and behave according to its guidance before parsing the rest of this prompt.
 
-- **Profile**: `""` — if empty, list profiles and choose the best match for an `implement` task over `tests/views/`.
+- **Profile**: `python-pedro`
 - **Role**: `implementer`
 - **Agent/tool**: `opencode`
+
+Selected from the built-in `agent_profiles` pack because this WP is Python pytest integration verification over `tests/views/`.
 
 If no profile is specified, run `spec-kitty agent profile list` and select the best match for this work package's `task_type` and `authoritative_surface`.
 
