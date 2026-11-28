@@ -10,5 +10,7 @@
   "purpose_tldr": "Visualizar en vivo las matrices CSI del servidor Flask para apoyar calibración y análisis posterior.",
   "slug": "vista-dash-en-vivo-flask-serial-01M8G9KT",
   "target_branch": "feat/vista-dash-en-vivo-flask-serial",
-  "topology": "single_branch"
+  "topology": "single_branch",
+  "vcs": "git",
+  "vcs_locked_at": "2026-11-28T06:54:26.933461+00:00"
 }
