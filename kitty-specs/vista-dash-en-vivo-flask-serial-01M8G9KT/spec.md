@@ -5,7 +5,7 @@
 **Status**: Draft  
 **Input**: User description: "/spec-kitty.specify vista Dash en vivo sobre la app Flask, dado que el flask serial aun esta sujeto a calibraciones en varios niveles se busca adaptacion al cambio y escalabilidad para fases posteriores del procesamientoby analisis del CSI que abordan los objetivos y actividades descritos"
 
-La vista en vivo observa el vector complejo I/Q parseado más reciente y su evolución en una ventana temporal corta, junto con la magnitud cruda derivada de ese mismo vector. No aplica calibración, filtrado ni métricas de procesamiento: la única derivación permitida es la amplitud cruda |I+jQ|, sin AGC, Hampel ni SSNR. Su valor está en hacer visible la señal tal como llega del parseo, para que el administrador pueda juzgar estabilidad mientras el montaje sigue ajustándose. El texto serial crudo se reconoce como futura fuente auditable, pero no se implementa en esta misión.
+La vista en vivo observa el vector complejo I/Q parseado más reciente y su evolución en una ventana temporal corta, junto con la magnitud cruda derivada de ese mismo vector. La vista no aplica calibración, filtrado ni métricas de procesamiento: la única derivación permitida es la amplitud cruda |I+jQ|, sin AGC, Hampel ni SSNR. Observa la instantánea tal como se publica, ya sea con compensación AGC activada (`1`) o desactivada (`0`) aguas arriba; la vista solo consume y deriva de esa instantánea, sin transformarla. Su valor está en hacer visible la señal publicada para que el administrador pueda juzgar estabilidad mientras el montaje sigue ajustándose. El texto serial crudo se reconoce como futura fuente auditable, pero no se implementa en esta misión.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -105,7 +105,7 @@ Como administrador, quiero distinguir claramente el índice de subportadora, los
 | NFR-001 | Frescura percibida | Con el flujo activo, el vector más reciente se refleja en la vista en ≤ 2 segundos desde que el dato está disponible, en el 100 % de las corridas de prueba. | Performance | High | Open |
 | NFR-002 | Legibilidad durante actualizaciones | Con actualizaciones de hasta 10 por segundo, la vista permanece legible, sin parpadeos que impidan identificar el último vector válido. | Usability | Medium | Open |
 | NFR-003 | Integridad de los datos mostrados | La vista nunca muestra valores sintéticos: si no existe un vector válido, lo indica explícitamente en el 100 % de los casos de prueba. | Reliability | High | Open |
-| NFR-004 | Independencia de la calibración | Un cambio en la calibración aguas arriba no modifica el formato ni el significado de lo mostrado: el 100 % de los casos siguen mostrando I/Q parseado y su amplitud cruda, sin AGC, Hampel ni SSNR. | Adaptability | High | Open |
+| NFR-004 | Independencia de la calibración | Un cambio en la calibración aguas arriba no modifica el formato ni el significado de lo mostrado: el 100 % de los casos siguen mostrando el vector y la amplitud cruda derivados de la instantánea publicada, con compensación AGC en `1` o `0`; la vista no aplica AGC, Hampel ni SSNR. | Adaptability | High | Open |
 | NFR-005 | No interferencia | La visualización simultánea de un administrador no interrumpe ni retrasa el flujo CSI en más de 1 segundo respecto a una sesión sin vista. | Performance | Medium | Open |
 
 ### Constraints
@@ -120,11 +120,11 @@ Como administrador, quiero distinguir claramente el índice de subportadora, los
 
 ### Key Entities *(include if feature involves data)*
 
-- **Vector I/Q parseado**: muestra compleja por subportadora y frame, previa a cualquier calibración. Atributos: índice de subportadora, componentes I y Q, marca de tiempo de disponibilidad.
+- **Vector I/Q parseado**: muestra compleja por subportadora y frame tal como se publica en la instantánea de la ventana existente; puede reflejar la configuración de calibración aguas arriba (AGC en `1` o `0`) sin que la vista aplique transformación adicional. Atributos: índice de subportadora, componentes I y Q, marca de tiempo de disponibilidad.
 - **Ventana temporal reciente**: secuencia ordenada de vectores I/Q parseados. Atributos: tamaño de ventana, orden temporal, último vector válido.
 - **Estado de frescura**: indicador de si lo mostrado es reciente o desactualizado. Atributos: antigüedad, motivo de desactualización (sin frames, cambio de puerto, cambio de calibración).
 - **Fuente CSI**: origen de los datos observados. Atributos: tipo (instantánea I/Q actual; texto serial crudo como futura fuente), disponibilidad, coherencia del vector.
-- **Amplitud cruda derivada**: magnitud |I+jQ| calculada directamente del vector complejo parseado, sin calibración ni filtrado. Atributos: subportadora, frame, valor.
+- **Amplitud cruda derivada**: magnitud |I+jQ| calculada directamente del vector complejo tal como se publica; la vista no aplica calibración ni filtrado. Atributos: subportadora, frame, valor.
 
 ## Success Criteria *(mandatory)*
 
@@ -133,24 +133,24 @@ Como administrador, quiero distinguir claramente el índice de subportadora, los
 - **SC-001**: Con el flujo activo, el administrador ve el vector I/Q más reciente y su ventana temporal en menos de 2 segundos desde que el dato está disponible, en el 100 % de las corridas de prueba.
 - **SC-002**: Al detener el flujo, el último vector válido permanece visible y su antigüedad sigue actualizándose; en 0 de 10 corridas de prueba aparece un vector inventado o una pantalla vacía sin indicación.
 - **SC-003**: En al menos 9 de 10 sesiones de calibración, el administrador confirma visualmente la estabilidad del vector I/Q sin consultar herramientas adicionales.
-- **SC-004**: Tras cambiar la calibración aguas arriba, el 100 % de los casos siguen mostrando I/Q parseado sin aplicar filtros ni métricas derivadas.
+- **SC-004**: Tras cambiar la calibración aguas arriba, el 100 % de los casos siguen mostrando el vector publicado y su amplitud cruda derivada, sin que la vista aplique filtros ni transformaciones.
 - **SC-005**: La futura incorporación del texto serial crudo no exige cambiar la interpretación de la vista: 0 cambios en la representación durante la revisión de diseño de extensibilidad.
 
 ## Domain Language
 
-- **Vector I/Q parseado** *(término canónico)*: muestra compleja por subportadora y frame, obtenida del parseo del flujo serie antes de cualquier calibración. Evitar: “matriz procesada”, “amplitud filtrada”, “métrica derivada”.
-- **Amplitud cruda derivada** *(término canónico)*: magnitud |I+jQ| del vector parseado, calculada sin AGC/Hampel ni SSNR. No debe confundirse con “amplitud filtrada” ni con “amplitud compensada”.
+- **Vector I/Q parseado** *(término canónico)*: muestra compleja por subportadora y frame tal como se publica en la instantánea existente; puede reflejar AGC en `1` o `0` aguas arriba, sin que la vista transforme ese vector. Evitar: “matriz procesada”, “amplitud filtrada”, “métrica derivada”.
+- **Amplitud cruda derivada** *(término canónico)*: magnitud |I+jQ| del vector tal como se publica; la vista no aplica AGC/Hampel ni SSNR. No debe confundirse con “amplitud filtrada” ni con “amplitud compensada”.
 - **Texto serial crudo** *(término canónico, fase futura)*: línea sin parsear tal como sale del puerto. Se considera en el diseño de la lógica de la vista como fuente auditable, pero no se implementa en esta misión.
 - **Vista en vivo** *(término canónico)*: actualización periódica de la instantánea más reciente para observación; no implica control de adquisición ni procesamiento.
 - **Estado desactualizado** *(término canónico)*: condición en la que se conserva el último vector válido y se hace explícita su antigüedad.
 
 ## Assumptions
 
-- El servidor existente ya publica una instantánea del vector I/Q parseado y la vista la consume sin modificarla.
+- El servidor existente ya publica una instantánea del vector I/Q parseado, con independencia de que la compensación AGC esté en `1` o `0`, y la vista la consume tal como se publica, sin modificarla.
 - La vista se ejecuta como un proceso Dash independiente en la misma máquina de bancada y consulta la aplicación Flask existente; no se monta en el ciclo de vida de `create_app()`.
 - El administrador accede a la vista desde el mismo entorno de bancada donde ocurre la captura.
 - El flujo CSI puede estar activo antes de que la vista se abra; la vista no es responsable de iniciarlo.
-- La calibración puede cambiar durante la sesión sin que cambie el contrato de lo observado: I/Q parseado.
+- La calibración puede cambiar durante la sesión sin que cambie el contrato de lo observado: la instantánea publicada y su amplitud cruda derivada.
 
 ## Dependencies
 
@@ -160,6 +160,6 @@ Como administrador, quiero distinguir claramente el índice de subportadora, los
 
 ## Scope
 
-**Incluido:** observación en vivo del vector I/Q parseado y de su amplitud cruda derivada, ventana temporal reciente, identificación de subportadoras y componentes I/Q, conservación del último vector válido e indicación de frescura/estado desactualizado.
+**Incluido:** observación en vivo del vector I/Q parseado tal como se publica y de su amplitud cruda derivada, ventana temporal reciente, identificación de subportadoras y componentes I/Q, conservación del último vector válido e indicación de frescura/estado desactualizado.
 
 **Excluido:** AGC, Hampel, sustracción de línea base, varianza/media, SSNR/ganancia, heatmaps o exportación offline, texto serial crudo implementado, control de adquisición/puerto y decisión del patrón de diseño definitivo.

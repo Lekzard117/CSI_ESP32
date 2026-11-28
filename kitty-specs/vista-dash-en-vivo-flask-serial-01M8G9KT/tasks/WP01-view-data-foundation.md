@@ -110,9 +110,9 @@ Authoritative documents (read them before coding):
 Existing code facts:
 
 - `CsiWindowSnapshot.subcarriers` is a NumPy `complex64` matrix `(n_frames, n_subcarriers)`.
-- `CsiWindowSnapshot` also has `amplitudes`, but those amplitude values may have been produced upstream; this WP must recompute raw magnitude from `subcarriers` with `np.abs()` to satisfy FR-009/NFR-004.
+- `CsiWindowSnapshot` also has `amplitudes`, but those amplitude values may have been produced upstream; this WP must derive the displayed amplitude from `subcarriers` as published with `np.abs()` to satisfy FR-009/NFR-004, without applying any calibration of its own.
 - `AppState.get_window(port)` may return `None`; `window.snapshot()` may return an object with zero frames. Both must degrade to `no_data`.
-- `create_app()` currently configures `compensate_agc=False`; do not change that setting and do not compensate here.
+- The source consumes `subcarriers` as published, regardless of whether `compensate_agc` is `False` or `True`. `create_app()` currently defaults to `False`; do not change that setting and do not compensate here.
 
 Architectural decision already locked: the future raw-serial source must implement the same `ViewSource` protocol and return the same DTO, so the Dash layer never changes (C-003). Do not implement that future source now; only leave the seam clean.
 

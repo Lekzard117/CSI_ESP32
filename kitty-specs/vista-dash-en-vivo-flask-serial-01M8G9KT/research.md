@@ -17,7 +17,7 @@
 ## Data flow findings
 
 - `CsiWindowSnapshot` ya contiene `subcarriers` `(n_frames, n_subcarriers)` de tipo `complex64`, `amplitudes`, `timestamps`, `rssi`, `macs`, `agc_gains` y `noise_floors`.
-- `CsiFrame.from_csi_data()` aplica compensación AGC solo si `compensate_agc=True`; `create_app()` lo deja en `False` por defecto, por lo que el snapshot usado por la vista es crudo en la configuración estándar.
+- `CsiFrame.from_csi_data()` aplica compensación AGC solo si `compensate_agc=True`; `create_app()` lo deja en `False` por defecto. La vista observa la instantánea tal como se publica, con AGC en `1` o `0`, y no aplica compensación propia.
 - `/api/latest` actualmente serializa amplitudes y metadatos, **pero no `subcarriers`**; por eso se crea un contrato nuevo en lugar de reutilizarlo.
 - JSON no representa complejos: el payload debe enviar `iq.real` e `iq.imag` como matrices paralelas. La amplitud se deriva en el proveedor con `np.abs(subcarriers)` y se etiqueta como cruda, no filtrada.
 - El estado de frescura se calcula con `timestamp` del frame más reciente; `warming_up`, `no_data` y `stale` son estados explícitos, no errores.
