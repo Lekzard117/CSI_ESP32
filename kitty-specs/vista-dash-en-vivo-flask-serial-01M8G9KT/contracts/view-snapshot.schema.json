@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://csi-esp.local/contracts/view-snapshot.schema.json",
+  "title": "ViewSnapshot",
+  "type": "object",
+  "required": ["port", "status", "shape", "timestamps", "iq", "amplitudes", "generated_at", "age_seconds", "warnings"],
+  "properties": {
+    "port": {"type": "string", "minLength": 1},
+    "status": {"enum": ["no_data", "warming_up", "ok", "stale"]},
+    "shape": {
+      "type": "array",
+      "items": {"type": "integer", "minimum": 0},
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "timestamps": {"type": "array", "items": {"type": "number"}},
+    "iq": {
+      "type": "object",
+      "required": ["real", "imag"],
+      "properties": {
+        "real": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
+        "imag": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}}
+      },
+      "additionalProperties": false
+    },
+    "amplitudes": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "age_seconds": {"type": "number", "minimum": 0},
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "ok"}}},
+      "then": {
+        "properties": {
+          "timestamps": {"minItems": 1},
+          "age_seconds": {"maximum": 2}
+        }
+      }
+    }
+  ]
+}
