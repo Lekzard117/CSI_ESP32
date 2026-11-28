@@ -59,7 +59,7 @@
 
 **Prompt file**: `tasks/WP01-view-data-foundation.md`
 
-**Estimated prompt size**: ~285 lines
+**Estimated prompt size**: ~292 lines
 
 **Subtask count**: 5
 
@@ -111,7 +111,7 @@ T005 Test malformed dimensions, `stale` and future-source seam (WP01)
 
 **Prompt file**: `tasks/WP02-view-http-contract.md`
 
-**Estimated prompt size**: ~260 lines
+**Estimated prompt size**: ~267 lines
 
 **Subtask count**: 5
 
@@ -163,7 +163,7 @@ T010 Regression test: `/api/latest` unchanged and no acquisition endpoints (WP02
 
 **Prompt file**: `tasks/WP03-independent-dash-view.md`
 
-**Estimated prompt size**: ~306 lines
+**Estimated prompt size**: ~315 lines
 
 **Subtask count**: 6
 
@@ -214,7 +214,7 @@ T016 Assert no acquisition controls and no processing in the layout (WP03)
 
 **Prompt file**: `tasks/WP04-integration-verification.md`
 
-**Estimated prompt size**: ~226 lines
+**Estimated prompt size**: ~232 lines
 
 **Subtask count**: 4
 
@@ -261,7 +261,7 @@ T020 Execute full `tests/views` suite and record outcome (WP04)
 
 **Prompt file**: `tasks/WP05-operational-documentation-sync.md`
 
-**Estimated prompt size**: ~208 lines
+**Estimated prompt size**: ~211 lines
 
 **Subtask count**: 3
 
@@ -319,7 +319,7 @@ Todos los FR-001..FR-009 quedan mapeados al menos una vez.
 
 - 23 subtasks asignados exactamente a un WP.
 - 5 WPs con 5, 5, 6, 4 y 3 subtasks respectivamente; ninguno supera 10.
-- Prompt size estimado: 285, 260, 306, 226 y 208 líneas (promedio 257); ninguno supera 700.
+- Prompt size estimado: 292, 267, 315, 232 y 211 líneas (promedio 263); ninguno supera 700.
 - Dependencies explícitas entre WPs.
 - `owned_files` disjuntos por WP.
 - FRs cubiertos según `spec.md` y `plan.md`.
