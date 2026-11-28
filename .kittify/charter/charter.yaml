@@ -1,0 +1,85 @@
+schema_version: 2.0.0
+governance:
+  testing:
+    min_coverage: 0
+    tdd_required: false
+    framework: ''
+    type_checking: ''
+  quality:
+    linting: ''
+    pr_approvals: 1
+    pre_commit_hooks: false
+  commits: {}
+  performance:
+    cli_timeout_seconds: 2.0
+    dashboard_max_wps: 100
+  branch_strategy:
+    main_branch: main
+    rules: []
+  charter:
+    selected_paradigms: []
+    selected_directives: []
+    selected_tactics: []
+    selected_styleguides: []
+    selected_toolguides: []
+    selected_procedures: []
+    selected_agent_profiles: []
+    selected_mission_step_contracts: []
+    selected_glossary_packs: []
+    selected_assets: []
+    available_tools:
+    - spec-kitty
+    - git
+    template_set: software-dev-default
+    authority_paths: []
+    governance_references: []
+  activations: []
+  enforcement: {}
+directives:
+  directives:
+  - id: DIR-001
+    title: 'Respect risk boundaries: Proyecto académico sin de'
+    description: 'Respect risk boundaries: Proyecto académico sin despliegue en producción. Los riesgos principales son:'
+    severity: warn
+    references: []
+  - id: DIR-002
+    title: 'Keep documentation synchronized with workflow and '
+    description: Keep documentation synchronized with workflow and behavior changes.
+    severity: warn
+    references: []
+catalog:
+  mission: software-dev
+  template_set: software-dev-default
+  languages: []
+  references:
+  - id: USER:PROJECT_PROFILE
+    kind: user_profile
+    title: User Project Profile
+    summary: Project-specific interview answers captured for charter compilation.
+    source_path: .kittify/charter/interview/answers.yaml
+    local_path: _LIBRARY/user-project-profile.md
+  - id: TEMPLATE_SET:software-dev-default
+    kind: template_set
+    title: software-dev-default
+    summary: Build high-quality software with structured workflows and test-driven development
+    source_path: /home/lekzard117/.local/share/pipx/venvs/spec-kitty-cli/lib/python3.13/site-packages/doctrine/missions/software-dev/mission.yaml
+    local_path: _LIBRARY/template-set-software-dev-default.md
+overrides: {}
+metadata:
+  generated_at: '2026-11-28T05:02:23Z'
+  bundle_schema_version: 2
+activated_directives: []
+activated_tactics: []
+activated_styleguides: []
+activated_toolguides: []
+activated_paradigms: []
+activated_procedures: []
+activated_agent_profiles:
+- python-pedro
+activated_mission_step_contracts: []
+activated_glossary_packs: []
+mission_type_activations:
+- software-dev
+- documentation
+- research
+- plan
