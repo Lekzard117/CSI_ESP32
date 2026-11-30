@@ -18,6 +18,20 @@ from flask_serial import state as state_module
 
 logger = logging.getLogger(__name__)
 
+
+def _resolve_dash_port() -> int:
+    """Puerto local del proceso Dash; cae a 8050 si ``CSI_VIEW_PORT`` es inválido."""
+    raw = os.getenv("CSI_VIEW_PORT", "8050")
+    try:
+        port = int(raw)
+    except (TypeError, ValueError):
+        port = 0
+    if not 1 <= port <= 65535:
+        logger.warning("CSI_VIEW_PORT inválido (%r); usando 8050", raw)
+        return 8050
+    return port
+
+
 def create_app(config: dict | None = None) -> Flask:
     """Application factory."""
     """Recibe opcionalmente un diccionario de configuración y devuelve una instancia de Flask ya configurada."""
@@ -38,11 +52,28 @@ def create_app(config: dict | None = None) -> Flask:
 
     # Registrar blueprints / rutas
     from flask_serial.routes import health, commands, processing, stream, main
+    from flask_serial.views.routes import bp as views_bp
+
     app.register_blueprint(main.bp)  
     app.register_blueprint(health.bp)
     app.register_blueprint(commands.bp)
     app.register_blueprint(processing.bp)
     app.register_blueprint(stream.bp)
+    app.register_blueprint(views_bp)
+
+    # CORS solo para el origen local del proceso Dash; nunca para /api/*.
+    from flask_cors import CORS
+
+    dash_port = _resolve_dash_port()
+    origins = [
+        f"http://localhost:{dash_port}",
+        f"http://127.0.0.1:{dash_port}",
+    ]
+    CORS(
+        app,
+        resources={r"/views/*": {"origins": origins}},
+        supports_credentials=False,
+    )
 
     if not app.config.get("TESTING"):
         state_module.app_state = state_module.AppState(
