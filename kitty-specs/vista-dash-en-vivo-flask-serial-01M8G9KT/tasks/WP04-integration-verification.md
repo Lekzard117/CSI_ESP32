@@ -236,3 +236,4 @@ This WP owns only `tests/views/test_integration.py`. Do not edit production code
 ### Updating Status
 
 Status is managed via `status.events.jsonl`. Use `spec-kitty agent tasks move-task WP04 --to <lane>` to change WP status. Subtask completion uses `spec-kitty agent tasks mark-status T017 T018 --status done`.
+- 2026-11-30T22:57:06Z – implement-command – shell_pid=25567 – T020: PYTHONPATH=src pytest tests/views -q — 55 passed. NFR-005 empirical: 20 ticks at CSI_VIEW_POLL_MS=100 delivered 40 frames, total 244.07 ms, max 80.17 ms per callback, baseline 0.01 ms (no acquisition delay > 1 s). T018 exposed a frozen retained-age defect; targeted fix applied in dash_app.py with scope warning logged.
