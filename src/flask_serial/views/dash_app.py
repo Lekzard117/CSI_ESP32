@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 from urllib.parse import quote
 from urllib.request import urlopen
@@ -63,19 +63,43 @@ def _cache_from_store(cache_data: Any) -> LastValidCache:
 
 
 def _age_seconds(cache: LastValidCache, now: datetime) -> int:
-    if cache.snapshot is not None:
-        value = cache.snapshot.get("age_seconds")
-        if isinstance(value, (int, float)) and not isinstance(value, bool):
-            return int(max(0.0, float(value)))
-    if cache.received_at:
-        try:
-            received = datetime.fromisoformat(cache.received_at)
-        except ValueError:
-            return 0
-        if received.tzinfo is None:
-            received = received.replace(tzinfo=timezone.utc)
-        return int(max(0.0, (now - received).total_seconds()))
-    return 0
+    """Antigüedad visible del snapshot retenido.
+
+    ``received_at`` marca cuándo se recibió el payload que describe la
+    antigüedad mostrada. Para ``stale`` se retrasa esa marca por la
+    antigüedad reportada, de modo que el número sea el del vector retenido y
+    no el congelado en el momento de su captura. En el resto de estados
+    retenidos la antigüedad crece con el tiempo transcurrido.
+    """
+    if cache.snapshot is None:
+        return 0
+
+    base = 0
+    value = cache.snapshot.get("age_seconds")
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        base = int(max(0.0, float(value)))
+
+    if not cache.received_at:
+        return base
+    try:
+        received = datetime.fromisoformat(cache.received_at)
+    except ValueError:
+        return base
+    if received.tzinfo is None:
+        received = received.replace(tzinfo=timezone.utc)
+
+    elapsed = int(max(0.0, (now - received).total_seconds()))
+    if cache.reason == "stale":
+        return max(base, elapsed)
+    return base + elapsed
+
+
+def _observed_received_at(payload: dict[str, Any], now: datetime) -> str:
+    """Retrasa ``received_at`` por la antigüedad que reporta un payload stale."""
+    value = payload.get("age_seconds")
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0:
+        return (now - timedelta(seconds=float(value))).isoformat()
+    return now.isoformat()
 
 
 def _status_label(cache: LastValidCache, now: datetime) -> str:
@@ -242,9 +266,13 @@ def create_dash_app(
                         reason="",
                     )
             else:
+                if status == "stale":
+                    received_at = _observed_received_at(payload, now)
+                else:
+                    received_at = cache.received_at
                 cache = LastValidCache(
                     snapshot=cache.snapshot,
-                    received_at=cache.received_at,
+                    received_at=received_at,
                     reason=status,
                 )
 
