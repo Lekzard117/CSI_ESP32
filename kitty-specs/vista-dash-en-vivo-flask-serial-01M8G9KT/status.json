@@ -92,7 +92,8 @@
       "last_transition_at": "2026-11-30T22:50:12.918286+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Ready for review: separate Dash process (runner), schema validation, last-valid retention for stale/no_data/network/port_change, no control components, no processing, loopback bind; 19 new tests pass (44 views tests total)"
+        "Ready for review: separate Dash process (runner), schema validation, last-valid retention for stale/no_data/network/port_change, no control components, no processing, loopback bind; 19 new tests pass (44 views tests total)",
+        "Review passed: independent Dash process (runner.py binds 127.0.0.1:CSI_VIEW_PORT, no create_app/acquisition imports), heatmap and I/Q figures use API-provided raw amplitudes, last-valid retention verified for stale/no_data/network/port_change, no acquisition controls or processing functions, schema validator mirrors contract without new deps, 19 dash tests + 44 views tests pass, runner serves HTTP 200 locally"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
