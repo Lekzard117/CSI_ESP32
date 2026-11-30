@@ -210,3 +210,4 @@ No automated tests are owned by this WP. Validation is documentary: compare each
 ### Updating Status
 
 Status is managed via `status.events.jsonl`. Use `spec-kitty agent tasks move-task WP05 --to <lane>` to change WP status. Subtask completion uses `spec-kitty agent tasks mark-status T021 T022 --status done`.
+- 2026-11-30T23:06:22Z – opencode – shell_pid=29368 – T021–T023 complete: quickstart now documents the two-process runbook with CSI_VIEW_PORT vs CSI_SERIAL_PORT, pytest tests/views -q, cache retention for no_data/stale/port_change/network_error and warming_up replacement; dash-polling contract has the env-var table, observation-only guarantee and five polling rules; data-model clarifies port naming, LastValidCache reason values, retained-age semantics and the future raw-serial source.
