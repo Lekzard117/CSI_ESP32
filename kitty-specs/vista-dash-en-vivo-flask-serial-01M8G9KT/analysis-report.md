@@ -4,7 +4,7 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: vista-dash-en-vivo-flask-serial-01M8G9KT
 mission_id: 01M8G9KTJ56B5DD0DFNKKEVBWY
-generated_at: '2026-11-28T06:54:08.392274+00:00'
+generated_at: '2026-11-30T00:00:00.000000+00:00'
 analyzer_agent: opencode
 input_artifacts:
   spec.md:
@@ -18,7 +18,7 @@ input_artifacts:
     sha256: a7651e3c9b954dbfeb9baa90e481bcd9b6fd5c078ab735cc0c098996160fc1ac
   charter:
     path: .kittify/charter/charter.yaml
-    sha256: 02f4a509a69d67f85b7aa0b160fb53ce56e30118c035d5e0fe04e0548ba513b0
+    sha256: 65762e61cbae7c18c0426613b760baeb2cf64f8568bdc0490db507ecb0ebfe7e
 verdict: ready
 issue_counts:
   medium: 0
