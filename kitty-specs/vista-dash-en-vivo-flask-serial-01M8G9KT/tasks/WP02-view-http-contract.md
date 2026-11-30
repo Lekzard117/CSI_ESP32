@@ -13,6 +13,9 @@ requirement_refs:
 planning_base_branch: feat/vista-dash-en-vivo-flask-serial
 merge_target_branch: feat/vista-dash-en-vivo-flask-serial
 branch_strategy: Planning artifacts for this mission were generated on feat/vista-dash-en-vivo-flask-serial. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/vista-dash-en-vivo-flask-serial unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-vista-dash-en-vivo-flask-serial-01M8G9KT
+base_commit: 0033dcbf55c803c101b9d698f3381ba3f9143f94
+created_at: '2026-11-30T22:41:16.301986+00:00'
 subtasks:
 - T006
 - T007
@@ -20,6 +23,7 @@ subtasks:
 - T009
 - T010
 phase: Phase 2 - View HTTP Contract
+agent: opencode
 history:
 - timestamp: '2026-11-28T06:15:57Z'
   agent: system
@@ -31,7 +35,6 @@ create_intent:
 - tests/views/test_routes.py
 execution_mode: code_change
 model: ''
-agent: "opencode"
 owned_files:
 - src/flask_serial/views/routes.py
 - src/flask_serial/__init__.py
