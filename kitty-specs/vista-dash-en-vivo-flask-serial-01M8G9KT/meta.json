@@ -1,6 +1,8 @@
 {
+  "accept_commit": "a63ab557d9480469c0cb9d55bd416285b100fe08",
   "acceptance_history": [
     {
+      "accept_commit": "a63ab557d9480469c0cb9d55bd416285b100fe08",
       "acceptance_mode": "pr",
       "accepted_at": "2026-12-01T01:08:35.326435+00:00",
       "accepted_by": "opencode",
