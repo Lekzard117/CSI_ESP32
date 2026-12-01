@@ -17,7 +17,7 @@
   "flattened": true,
   "friendly_name": "Vista Dash en vivo sobre Flask Serial",
   "mission_id": "01M8G9KTJ56B5DD0DFNKKEVBWY",
-  "mission_number": null,
+  "mission_number": 3,
   "mission_slug": "vista-dash-en-vivo-flask-serial-01M8G9KT",
   "mission_type": "software-dev",
   "purpose_context": "El pipeline Flask Serial está sujeto a calibraciones en varios niveles; se busca una vista adaptable y escalable que permita observar las matrices de amplitudes y varianza a medida que se procesan, sin acoplarse a la calibración actual, como apoyo a las actividades OE1 y OE2 descritas en objectives.md.",
