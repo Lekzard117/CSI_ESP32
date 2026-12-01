@@ -1,98 +1,148 @@
 {
   "mission_slug": "vista-dash-en-vivo-flask-serial-01M8G9KT",
-  "mission_number": "",
+  "mission_number": "3",
   "mission_type": "software-dev",
-  "overall_verdict": "pending",
+  "overall_verdict": "pass",
   "criteria": [
     {
       "criterion_id": "FR-001",
-      "description": "Verify FR-001 is satisfied",
+      "description": "El vector I/Q parseado más reciente se muestra en la vista en vivo.",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "tests/views/test_dash_layout.py::test_ok_payload_renders_live_view_and_figures; tests/views/test_routes.py::test_complex_vector_is_serialized_as_numeric_lists; `PYTHONPATH=src python -m pytest tests/views -q` -> 55 passed.",
+      "pass_fail": "pass",
+      "verified_by": "opencode",
+      "verified_at": "2026-11-30T23:26:19Z",
+      "notes": "WP01-WP04 implementan ViewSnapshot, /views/latest y el callback Dash que renderiza el frame más reciente."
     },
     {
       "criterion_id": "FR-002",
-      "description": "Verify FR-002 is satisfied",
+      "description": "La vista muestra una ventana temporal de vectores recientes y permite recorrerla.",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "tests/views/test_integration.py::test_fake_window_flows_through_endpoint_and_dash_callback; tests/views/test_dash_layout.py::test_layout_exposes_the_six_observation_ids; `PYTHONPATH=src python -m pytest tests/views -q` -> 55 passed.",
+      "pass_fail": "pass",
+      "verified_by": "opencode",
+      "verified_at": "2026-11-30T23:26:19Z",
+      "notes": "El DTO conserva shape, timestamps y matriz de subportadoras; el selector de frame es de solo lectura."
     },
     {
       "criterion_id": "FR-003",
-      "description": "Verify FR-003 is satisfied",
+      "description": "Ante ausencia de datos o error de red se conserva el último vector válido.",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "tests/views/test_dash_layout.py::test_stale_payload_keeps_last_valid_snapshot; tests/views/test_integration.py::test_no_data_after_valid_cache_keeps_previous_matrix; tests/views/test_integration.py::test_network_error_keeps_the_last_valid_cache; `PYTHONPATH=src python -m pytest tests/views -q` -> 55 passed.",
+      "pass_fail": "pass",
+      "verified_by": "opencode",
+      "verified_at": "2026-11-30T23:26:19Z",
+      "notes": "LastValidCache retiene el snapshot y reporta no_data/stale/network_error/port_change sin fabricar matrices."
     },
     {
       "criterion_id": "FR-004",
-      "description": "Verify FR-004 is satisfied",
+      "description": "La vista indica la antigüedad o el estado desactualizado de lo mostrado.",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "tests/views/test_integration.py::test_freshness_under_two_seconds_then_stale_with_visible_age; `PYTHONPATH=src python -m pytest tests/views -q` -> 55 passed.",
+      "pass_fail": "pass",
+      "verified_by": "opencode",
+      "verified_at": "2026-11-30T23:26:19Z",
+      "notes": "age_seconds del DTO y la antigüedad retenida del cliente avanzan con el tiempo (fix de WP04)."
     },
     {
       "criterion_id": "FR-005",
-      "description": "Verify FR-005 is satisfied",
+      "description": "La vista identifica subportadora y componentes I/Q de cada muestra.",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "tests/views/test_dash_layout.py::test_ok_payload_renders_live_view_and_figures; tests/views/test_routes.py::test_default_port_and_required_keys; `PYTHONPATH=src python -m pytest tests/views -q` -> 55 passed.",
+      "pass_fail": "pass",
+      "verified_by": "opencode",
+      "verified_at": "2026-11-30T23:26:19Z",
+      "notes": "El heatmap usa frame x subportadora y la gráfica separa iq.real de iq.imag."
     },
     {
       "criterion_id": "FR-006",
-      "description": "Verify FR-006 is satisfied",
+      "description": "La vista no altera ni procesa la señal: solo deriva la amplitud cruda |I+jQ|.",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "tests/views/test_dash_layout.py::test_dash_sources_do_not_reference_acquisition_or_processing; tests/views/test_source.py::test_source_contains_no_processing_calls; tests/views/test_routes.py::test_processing_source_keeps_its_metadata_contract; `PYTHONPATH=src python -m pytest tests/views -q` -> 55 passed.",
+      "pass_fail": "pass",
+      "verified_by": "opencode",
+      "verified_at": "2026-11-30T23:26:19Z",
+      "notes": "No hay AGC, Hampel, SSNR, Butterworth, Savitzky-Golay, varianza ni media en la ruta de la vista."
     },
     {
       "criterion_id": "FR-007",
-      "description": "Verify FR-007 is satisfied",
+      "description": "La vista no controla la adquisición: no inicia, detiene, resetea ni reconfigura la captura.",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "tests/views/test_routes.py::test_views_latest_is_the_only_new_rule; tests/views/test_routes.py::test_view_routes_add_no_acquisition_control; tests/views/test_integration.py::test_integration_adds_no_acquisition_control_route; tests/views/test_dash_layout.py::test_layout_has_no_control_components; `PYTHONPATH=src python -m pytest tests/views -q` -> 55 passed.",
+      "pass_fail": "pass",
+      "verified_by": "opencode",
+      "verified_at": "2026-11-30T23:26:19Z",
+      "notes": "El único contrato HTTP nuevo es GET /views/latest; /api/latest y los comandos existentes no cambian."
     },
     {
       "criterion_id": "FR-008",
-      "description": "Verify FR-008 is satisfied",
+      "description": "La ausencia inicial de datos se señala explícitamente sin inventar un vector.",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "tests/views/test_source.py::test_no_data_when_state_has_no_window; tests/views/test_integration.py::test_no_data_without_window_never_fabricates_matrices; tests/views/test_dash_layout.py::test_initial_no_data_shows_empty_state_without_fabricating_matrices; `PYTHONPATH=src python -m pytest tests/views -q` -> 55 passed.",
+      "pass_fail": "pass",
+      "verified_by": "opencode",
+      "verified_at": "2026-11-30T23:26:19Z",
+      "notes": "El estado inicial muestra 'sin datos aún' y warnings explicativos; nunca ceros sintéticos."
     },
     {
       "criterion_id": "FR-009",
-      "description": "Verify FR-009 is satisfied",
+      "description": "La vista muestra la amplitud cruda |I+jQ| por subportadora y frame como mapa de calor.",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "tests/views/test_source.py::test_ok_derives_iq_and_raw_amplitude_from_published_vector; tests/views/test_integration.py::test_default_poll_is_500ms_and_100ms_stays_readable_without_synthesis; `PYTHONPATH=src python -m pytest tests/views -q` -> 55 passed.",
+      "pass_fail": "pass",
+      "verified_by": "opencode",
+      "verified_at": "2026-11-30T23:26:19Z",
+      "notes": "amplitudes = np.abs(subcarriers) derivado del mismo vector publicado, sin transformación adicional."
+    },
+    {
+      "criterion_id": "NFR-001",
+      "description": "Con el flujo activo, el vector más reciente se refleja en la vista en ≤ 2 segundos.",
+      "proof_type": "automated_test",
+      "evidence": "tests/views/test_integration.py::test_freshness_under_two_seconds_then_stale_with_visible_age; `PYTHONPATH=src python -m pytest tests/views -q` -> 55 passed.",
+      "pass_fail": "pass",
+      "verified_by": "opencode",
+      "verified_at": "2026-11-30T23:26:19Z",
+      "notes": "Polling por defecto de 500 ms y umbral stale de 2 s verificados en el callback."
+    },
+    {
+      "criterion_id": "NFR-002",
+      "description": "Con hasta 10 actualizaciones por segundo la vista sigue siendo legible.",
+      "proof_type": "automated_test",
+      "evidence": "tests/views/test_integration.py::test_default_poll_is_500ms_and_100ms_stays_readable_without_synthesis; `PYTHONPATH=src python -m pytest tests/views -q` -> 55 passed.",
+      "pass_fail": "pass",
+      "verified_by": "opencode",
+      "verified_at": "2026-11-30T23:26:19Z",
+      "notes": "CSI_VIEW_POLL_MS=100 produce ticks estables y reemplaza el snapshot sin parpadeos ni ceros."
+    },
+    {
+      "criterion_id": "NFR-003",
+      "description": "La vista nunca muestra valores sintéticos cuando no existe un vector válido.",
+      "proof_type": "automated_test",
+      "evidence": "tests/views/test_integration.py::test_no_data_without_window_never_fabricates_matrices; tests/views/test_dash_layout.py::test_initial_no_data_shows_empty_state_without_fabricating_matrices; `PYTHONPATH=src python -m pytest tests/views -q` -> 55 passed.",
+      "pass_fail": "pass",
+      "verified_by": "opencode",
+      "verified_at": "2026-11-30T23:26:19Z",
+      "notes": "No hay padding ni matrices de relleno; el estado vacío se comunica como texto."
+    },
+    {
+      "criterion_id": "NFR-004",
+      "description": "Un cambio de calibración aguas arriba (AGC en 1 o 0) no cambia el formato ni el significado de lo mostrado.",
+      "proof_type": "automated_test",
+      "evidence": "tests/views/test_dash_layout.py::test_dash_sources_do_not_reference_acquisition_or_processing; tests/views/test_source.py::test_source_contains_no_processing_calls; `PYTHONPATH=src python -m pytest tests/views -q` -> 55 passed.",
+      "pass_fail": "pass",
+      "verified_by": "opencode",
+      "verified_at": "2026-11-30T23:26:19Z",
+      "notes": "La vista consume la instantánea publicada sin aplicar AGC, Hampel ni SSNR."
+    },
+    {
+      "criterion_id": "NFR-005",
+      "description": "La visualización simultánea no interrumpe ni retrasa el flujo CSI en más de 1 segundo.",
+      "proof_type": "automated_test",
+      "evidence": "tests/views/test_integration.py::test_full_suite_ticks_deliver_the_same_frames_without_acquisition_delay; medición de WP04/T020: 20 ticks a 100 ms entregaron 40 frames en 244.07 ms totales (80.17 ms máximo) frente a 0.01 ms de baseline.",
+      "pass_fail": "pass",
+      "verified_by": "opencode",
+      "verified_at": "2026-11-30T23:26:19Z",
+      "notes": "La vista se ejecuta en un proceso Dash independiente y solo consulta la instantánea ya publicada."
     }
   ],
   "negative_invariants": []
