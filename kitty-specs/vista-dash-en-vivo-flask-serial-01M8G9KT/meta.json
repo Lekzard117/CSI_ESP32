@@ -23,6 +23,7 @@
   "purpose_context": "El pipeline Flask Serial está sujeto a calibraciones en varios niveles; se busca una vista adaptable y escalable que permita observar las matrices de amplitudes y varianza a medida que se procesan, sin acoplarse a la calibración actual, como apoyo a las actividades OE1 y OE2 descritas en objectives.md.",
   "purpose_tldr": "Visualizar en vivo las matrices CSI del servidor Flask para apoyar calibración y análisis posterior.",
   "slug": "vista-dash-en-vivo-flask-serial-01M8G9KT",
+  "status_phase": "1",
   "target_branch": "feat/vista-dash-en-vivo-flask-serial",
   "topology": "single_branch",
   "vcs": "git",
