@@ -25,6 +25,8 @@
 | T006 | Copiar las cuatro métricas en `AcquisitionWorker.stats` desde `self.window.stats` | WP02 | |
 | T007 | Crear `tests/test_window_stats.py`: append real, rotación, worker y `AppState.status` | WP02 | |
 | T008 | Ejecutar la suite completa y verificar `/api/status` con `test_client`, sin hardware | WP02 | |
+| T009 | Crear `tests/test_performance.py`: métricas y JSON de `/api/latest` < 5 ms (NFR-001) | WP02 | [P] |
+| T010 | Crear `tests/test_concurrency.py`: `append` concurrente con `stats`/`snapshot` (NFR-002) | WP02 | [P] |
 
 `[P]` marks parallelism *within* a package across different files/concerns. WP01 has no dependencies; WP02 depends on WP01.
 
@@ -94,13 +96,13 @@ T004 Añadir prueba de referencia con `ejemplo4.txt` omitible si el archivo no e
 
 **Dependencies**: WP01.
 
-**Independent Test**: `envs/csienv/bin/python -m pytest tests/test_window_stats.py -q` pasa con frames sintéticos; `/api/status` incluye los cuatro campos en `windows` y `workers`.
+**Independent Test**: `envs/csienv/bin/python -m pytest tests/test_window_stats.py tests/test_performance.py tests/test_concurrency.py -q` pasa con frames sintéticos; `/api/status` incluye los cuatro campos en `windows` y `workers`.
 
 **Prompt file**: `tasks/WP02-expose-window-worker-stats.md`
 
-**Estimated prompt size**: ~320 lines
+**Estimated prompt size**: ~430 lines
 
-**Subtask count**: 4
+**Subtask count**: 6
 
 #### Included Subtasks
 
@@ -108,6 +110,8 @@ T005 Integrar `temporal_metrics` en `CsiWindow.stats` bajo el lock existente (WP
 T006 Copiar las cuatro métricas en `AcquisitionWorker.stats` desde `self.window.stats` (WP02)
 T007 Crear `tests/test_window_stats.py`: append real, rotación, worker y `AppState.status` (WP02)
 T008 Ejecutar la suite completa y verificar `/api/status` con `test_client`, sin hardware (WP02)
+T009 Crear `tests/test_performance.py`: métricas y JSON de `/api/latest` < 5 ms (WP02)
+T010 Crear `tests/test_concurrency.py`: `append` concurrente con `stats`/`snapshot` (WP02)
 
 #### Implementation Sketch
 
@@ -123,6 +127,8 @@ T008 Ejecutar la suite completa y verificar `/api/status` con `test_client`, sin
 4. Verificar el contrato HTTP con `create_app({"TESTING": True})` y
    `test_client().get("/api/status")`, comprobando presencia y tipos de los
    campos, y que las claves previas siguen ahí.
+5. Añadir `tests/test_performance.py` (métricas y JSON de `/api/latest` < 5 ms)
+   y `tests/test_concurrency.py` (`append` concurrente con `stats`/`snapshot`).
 
 #### Parallel Opportunities
 

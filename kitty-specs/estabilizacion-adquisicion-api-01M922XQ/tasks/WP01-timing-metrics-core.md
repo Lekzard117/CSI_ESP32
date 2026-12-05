@@ -207,10 +207,10 @@ temporal_metrics([0.0, 0.1, 0.2])
   1. Resolver la ruta con `Path(__file__).resolve().parents[1] / "ejemplo4.txt"`.
   2. Si el archivo no existe, `pytest.skip("ejemplo4.txt no disponible")`.
   3. Cargar el JSON y leer la clave `timestamps` (100 valores).
-  4. Afirmar los valores de referencia con tolerancia `1e-6`:
-     - `rate_hz_effective ≈ 11.1104`
-     - `dt_mean_ms ≈ 90.0101`
-     - `dt_std_ms ≈ 4.2980`
+  4. Afirmar los valores exactos con tolerancia `1e-6`:
+     - `rate_hz_effective ≈ 11.10986421277066`
+     - `dt_mean_ms ≈ 90.0101010101016`
+     - `dt_std_ms ≈ 4.298214215731016`
      - `gap_count == 99`
   5. Añadir un comentario que explique que la captura es uniforme (~90 ms) y
      que el patrón bimodal se cubre en T003.

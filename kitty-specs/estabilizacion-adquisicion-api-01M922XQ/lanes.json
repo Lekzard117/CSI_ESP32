@@ -29,6 +29,8 @@
       "write_scope": [
         "src/flask_serial/acquisition.py",
         "src/flask_serial/csi_window.py",
+        "tests/test_concurrency.py",
+        "tests/test_performance.py",
         "tests/test_window_stats.py"
       ],
       "predicted_surfaces": [
@@ -41,8 +43,8 @@
       "parallel_group": 1
     }
   ],
-  "computed_at": "2026-12-05T03:17:10.332582+00:00",
+  "computed_at": "2026-12-05T03:38:38.692270+00:00",
   "computed_from": "dependency_graph+ownership",
   "planning_artifact_wps": [],
-  "planning_commit_sha": "c3cf54d3a6b3a176a777d17c0ea008ff8a5e563d"
+  "planning_commit_sha": "13b57b6b3d34f2b4ff156c7a3782fe673f3880dc"
 }

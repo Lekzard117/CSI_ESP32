@@ -17,6 +17,8 @@ subtasks:
 - T006
 - T007
 - T008
+- T009
+- T010
 phase: Phase 2 - Integración y exposición
 history:
 - timestamp: '2026-12-05T03:15:01Z'
@@ -26,12 +28,16 @@ agent_profile: python-pedro
 authoritative_surface: src/flask_serial/
 create_intent:
 - tests/test_window_stats.py
+- tests/test_performance.py
+- tests/test_concurrency.py
 execution_mode: code_change
 model: ''
 owned_files:
 - src/flask_serial/csi_window.py
 - src/flask_serial/acquisition.py
 - tests/test_window_stats.py
+- tests/test_performance.py
+- tests/test_concurrency.py
 role: implementer
 tags: []
 task_type: implement
@@ -260,6 +266,56 @@ def stats(self) -> dict:
   probar `AppState.status` con dobles y reservar `test_client` para una app con
   estado inyectado.
 
+### Subtask T009 – Prueba de rendimiento NFR-001
+
+- **Purpose**: Verificar que la ruta crítica de lectura y las métricas cumplen
+  el presupuesto de 5 ms para 100 frames.
+- **Steps**:
+  1. Crear `tests/test_performance.py` (plano).
+  2. Sembrar una `CsiWindow(size=100, n_subcarriers=53)` con 100 `CsiFrame`
+     válidos y timestamps conocidos (no usar `time.time()`).
+  3. Medir el cálculo puro:
+     `temporal_metrics([f.timestamp for f in frames])` en un bucle de N
+     repeticiones; afirmar que la mediana (o el mejor tiempo) < 5 ms.
+  4. Medir la construcción del JSON de `/api/latest`:
+     - obtener `snap = window.snapshot()`,
+     - construir el mismo diccionario que `routes/processing.py` (shape,
+       timestamps, rssi, macs, amplitudes),
+     - serializar con `json.dumps(payload)`,
+     - afirmar que la mediana < 5 ms.
+  5. Usar `time.perf_counter()` y `statistics.median`; repetir al menos 5 veces
+     y tomar la mediana para tolerar ruido del host.
+  6. No abrir puertos ni arrancar Flask; la prueba es de unidad.
+- **Files**: `tests/test_performance.py` (nuevo, ~80–120 líneas).
+- **Parallel?**: Sí, con T010.
+- **Notes**: El umbral es 5 ms (NFR-001). Si el host es muy lento, documentar
+  el valor medido en el mensaje de la aserción para facilitar diagnóstico; no
+  silenciar el fallo con un umbral arbitrariamente alto.
+
+### Subtask T010 – Prueba de concurrencia NFR-002
+
+- **Purpose**: Demostrar que `CsiWindow` mantiene una instantánea coherente
+  cuando la ingesta y la consulta ocurren a la vez.
+- **Steps**:
+  1. Crear `tests/test_concurrency.py` (plano).
+  2. Lanzar 2–4 hilos productores que llamen `window.append(frame)` con
+     timestamps monótonos por hilo durante un número fijo de iteraciones
+     (p. ej. 200 cada uno).
+  3. Mientras los productores trabajan, el hilo principal consulta
+     repetidamente `window.stats` y `window.snapshot()`.
+  4. Afirmar:
+     - ninguna llamada lanza excepción;
+     - `stats["buffered"] <= window.size`;
+     - `0 <= stats["gap_count"] <= n - 1`;
+     - `stats["rate_hz_effective"] >= 0` y es finito;
+     - `snapshot()` no devuelve `None` una vez hay al menos un frame aceptado.
+  5. Unir los hilos con `join(timeout=...)` y fallar si alguno sigue vivo.
+  6. No usar `time.sleep` prolongados; el test debe terminar en < 2 s.
+- **Files**: `tests/test_concurrency.py` (nuevo, ~90–130 líneas).
+- **Parallel?**: Sí, con T009.
+- **Notes**: `append` toma el lock y `stats`/`snapshot` también, así que no
+  debería haber carreras; la prueba documenta y protege esa garantía.
+
 ## Test Strategy
 
 Obligatoria para este WP:
@@ -267,11 +323,13 @@ Obligatoria para este WP:
 ```bash
 cd /home/lekzard117/Documentos/CSI-ESP
 envs/csienv/bin/python -m pytest tests/test_window_stats.py -q
+envs/csienv/bin/python -m pytest tests/test_performance.py tests/test_concurrency.py -q
 envs/csienv/bin/python -m pytest tests -q
 ```
 
 - Sin hardware, sin abrir puertos serie, sin servidores en segundo plano.
-- Las pruebas deben ser deterministas y no depender del reloj del sistema.
+- Las pruebas deben ser deterministas y no depender del reloj del sistema
+  (las de rendimiento usan umbrales holgados y medianas).
 
 ## Risks & Mitigations
 
