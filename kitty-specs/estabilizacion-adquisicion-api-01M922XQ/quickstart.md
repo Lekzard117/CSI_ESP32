@@ -91,18 +91,20 @@ from flask_serial.timing import temporal_metrics
 
 # Ideal: 11 Hz uniforme (100 frames, 90.909 ms)
 uniform = [i * 0.090909 for i in range(100)]
-# Campo: ~58 Hz bimodal, 55% dt<=6 ms y 25% gaps 40-75 ms
+# Campo: ~58 Hz bimodal (55% dt<=6 ms, 25% gaps ~49 ms, 20% intermedios)
 bimodal = [0.0]
-for i in range(1, 100):
-    bimodal.append(bimodal[-1] + (0.0055 if i % 4 else 0.060))
+pattern = [0.005] * 55 + [0.049441] * 25 + [0.010] * 19
+for dt in pattern:
+    bimodal.append(bimodal[-1] + dt)
 for name, ts in (("uniforme", uniform), ("bimodal", bimodal)):
     m = temporal_metrics(ts)
     print(name, m["rate_hz_effective"], m["gap_count"], m["dt_std_ms"])
 PY
 ```
 
-Ambos escenarios deben producir métricas finitas y coherentes; el bimodal debe
-mostrar `gap_count > 0` y mayor `dt_std_ms` que el uniforme.
+Ambos escenarios deben producir métricas finitas y coherentes: el uniforme con
+`dt_std_ms ≈ 0` y `gap_count = 99` (todos sus intervalos superan 40 ms), y el
+bimodal con `dt_std_ms` alto y `gap_count = 25`.
 
 ## Criterio de aceptación
 

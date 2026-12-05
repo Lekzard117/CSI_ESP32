@@ -205,7 +205,9 @@ fijada aquí para evitar ambigüedad.
   `rate_hz_effective = 11.10986421277066`, `dt_mean_ms = 90.0101010101016`,
   `dt_std_ms = 4.298214215731016` y `gap_count = 99`, con tolerancia `1e-6`.
 - **SC-007**: Un fixture uniforme a ~11 Hz (100 frames, `dt = 90.909 ms`)
-  reporta `rate_hz_effective ≈ 11.0`, `gap_count = 0` y `dt_std_ms ≈ 0`.
+  reporta `rate_hz_effective ≈ 11.0`, `dt_std_ms ≈ 0` y `gap_count = 99`. Este
+  último valor es correcto por definición: todos los intervalos de 90.9 ms
+  superan el umbral de 40 ms, aunque la cadencia sea uniforme.
 - **SC-008**: Un fixture bimodal de campo (~58 Hz efectivos: 55 % de intervalos
   `dt <= 6 ms` y 25 % de huecos de 40–75 ms) reporta
   `rate_hz_effective ≈ 58.2 ± 0.8`, `gap_count > 0` y `dt_std_ms` claramente

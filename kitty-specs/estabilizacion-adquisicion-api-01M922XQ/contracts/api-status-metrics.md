@@ -47,9 +47,9 @@ Host: 127.0.0.1:5000
         "buffered": 100,
         "ready": true,
         "rejection_rate": 0.0,
-        "rate_hz_effective": 11.11,
-        "dt_mean_ms": 90.01,
-        "dt_std_ms": 4.3,
+        "rate_hz_effective": 11.10986421277066,
+        "dt_mean_ms": 90.0101010101016,
+        "dt_std_ms": 4.298214215731016,
         "gap_count": 99
       }
     },
@@ -59,9 +59,9 @@ Host: 127.0.0.1:5000
         "alive": true,
         "frames_ingested": 100,
         "frames_dropped": 0,
-        "rate_hz_effective": 11.11,
-        "dt_mean_ms": 90.01,
-        "dt_std_ms": 4.3,
+        "rate_hz_effective": 11.10986421277066,
+        "dt_mean_ms": 90.0101010101016,
+        "dt_std_ms": 4.298214215731016,
         "gap_count": 99
       }
     }
