@@ -78,6 +78,10 @@ con la captura de referencia, sin abrir ningún puerto serie.
 2. **Given** la captura `ejemplo4.txt` (100 timestamps), **When** se calculan
    las métricas, **Then** se obtiene una tasa efectiva cercana a 11.1 Hz y
    `gap_count` igual a 99, consistente con sus intervalos de ~90 ms.
+3. **Given** dos fixtures, uno uniforme a ~11 Hz y otro bimodal de campo a
+   ~58 Hz con huecos de 40–75 ms, **When** se calculan las métricas,
+   **Then** ambos se procesan sin error y reportan tasas, desviaciones y
+   `gap_count` coherentes con su escenario.
 
 ---
 
@@ -127,7 +131,7 @@ del cambio.
 
 | ID | Title | User Story | Priority | Status |
 |----|-------|------------|----------|--------|
-| FR-001 | Tasa efectiva de la ventana | Como operador, quiero `rate_hz_effective` calculada como `(n - 1) / (t_ultimo - t_primero)` sobre los frames actualmente en la ventana, para conocer la cadencia real. | High | Open |
+| FR-001 | Tasa efectiva de la ventana | Como operador, quiero `rate_hz_effective` calculada como `(n - 1) / (t_ultimo - t_primero)` sobre los frames actualmente en la ventana, para conocer la cadencia real. `n` frames definen `n - 1` intervalos; el "frames totales" del brief se interpreta como intervalos medidos. | High | Open |
 | FR-002 | Intervalo medio | Como operador, quiero `dt_mean_ms` con la media aritmética de las diferencias consecutivas de timestamp en milisegundos, para caracterizar la cadencia típica. | High | Open |
 | FR-003 | Desviación del intervalo | Como operador, quiero `dt_std_ms` con la desviación estándar poblacional de los `dt`, para detectar bimodalidad y dispersión. | High | Open |
 | FR-004 | Conteo de huecos | Como operador, quiero `gap_count` con el número de intervalos donde `dt > 40.0` ms, para cuantificar las pausas entre ráfagas. | High | Open |
@@ -137,6 +141,14 @@ del cambio.
 | FR-008 | Cálculo bajo demanda | Como responsable del backend, quiero que las métricas se calculen a partir de los frames almacenados en el momento de la consulta, para que rotaciones y nuevos frames se reflejen sin caché obsoleta. | Medium | Open |
 | FR-009 | Casos degenerados definidos | Como responsable del backend, quiero que ventanas con menos de dos frames o con `span = 0` devuelvan métricas definidas y no excepciones, para no degradar el endpoint de estado. | Medium | Open |
 | FR-010 | Independencia por puerto | Como operador multi-dispositivo, quiero que cada ventana calcule sus métricas solo con sus propios frames, para no contaminar lecturas entre puertos. | Medium | Open |
+
+#### Definición de tasa efectiva
+
+`rate_hz_effective = (n - 1) / (t_ultimo - t_primero)`, donde `n` es el número
+de frames retenidos por la ventana. Se usa `n - 1` porque `n` frames delimitan
+`n - 1` intervalos; dividir por `n` contaría un intervalo inexistente y
+sobreestimaría la tasa. Esta interpretación del brief ("frames totales") queda
+fijada aquí para evitar ambigüedad.
 
 ### Non-Functional Requirements
 
@@ -190,5 +202,11 @@ del cambio.
   abrir puertos serie; las pruebas existentes del pipeline y de la vista siguen
   pasando.
 - **SC-006**: Con la captura `ejemplo4.txt`, la ventana completa reporta
-  `rate_hz_effective ≈ 11.11`, `dt_mean_ms ≈ 90.01`, `dt_std_ms ≈ 4.30` y
-  `gap_count = 99`.
+  `rate_hz_effective = 11.10986421277066`, `dt_mean_ms = 90.0101010101016`,
+  `dt_std_ms = 4.298214215731016` y `gap_count = 99`, con tolerancia `1e-6`.
+- **SC-007**: Un fixture uniforme a ~11 Hz (100 frames, `dt = 90.909 ms`)
+  reporta `rate_hz_effective ≈ 11.0`, `gap_count = 0` y `dt_std_ms ≈ 0`.
+- **SC-008**: Un fixture bimodal de campo (~58 Hz efectivos: 55 % de intervalos
+  `dt <= 6 ms` y 25 % de huecos de 40–75 ms) reporta
+  `rate_hz_effective ≈ 58.2 ± 0.8`, `gap_count > 0` y `dt_std_ms` claramente
+  mayor que el caso uniforme. Ambos escenarios deben procesarse sin error.

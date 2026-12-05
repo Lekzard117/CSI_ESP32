@@ -19,7 +19,7 @@ pipeline.
 ## Technical Context
 
 **Language/Version**: Python 3.13 (venv `envs/csienv`); código compatible con
-Python ≥ 3.10 según `pyproject.toml`.
+Python ≥ 3.11 según `pyproject.toml` (`requires-python = ">=3.11"`).
 **Primary Dependencies**: Flask, NumPy (ya presentes). El cálculo usa solo la
 biblioteca estándar (`math`, tipado).
 **Storage**: N/A — métricas derivadas en memoria; no se persisten.
@@ -77,6 +77,8 @@ src/flask_serial/
 tests/
 ├── test_timing_metrics.py   # NUEVO — cálculo puro y casos límite
 ├── test_window_stats.py     # NUEVO — ventana, rotación y worker
+├── test_performance.py      # NUEVO — NFR-001: métricas y JSON de /api/latest < 5 ms
+├── test_concurrency.py      # NUEVO — NFR-002: lecturas concurrentes sin race conditions
 └── views/                   # EXISTENTE — debe seguir pasando
 ```
 
@@ -120,6 +122,22 @@ El cálculo es O(n) con n ≤ tamaño de ventana (100 por defecto). Se ejecuta e
 cada llamada a `stats`, bajo el lock existente, garantizando una instantánea
 coherente sin invalidación manual.
 
+### D5 — Verificación de rendimiento
+
+NFR-001 se verifica en `tests/test_performance.py` con dos mediciones acotadas:
+el cálculo de `temporal_metrics` para 100 frames y la construcción del payload
+JSON de `/api/latest` (`.tolist()` + `json.dumps`) para la misma ventana. Se
+toma el mejor de varias repeticiones para evitar falsos negativos por ruido del
+host, con umbral de 5 ms. La prueba usa una ventana sembrada y no abre puertos.
+
+### D6 — Verificación de concurrencia
+
+NFR-002 se verifica en `tests/test_concurrency.py` con hilos productores que
+hacen `append` mientras el hilo principal llama `stats`/`snapshot`. Se comprueba
+que no se lanzan excepciones, que `buffered <= size`, que `gap_count <= n - 1`
+y que los cuatro valores siempre son finitos. No se mide tiempo, solo
+coherencia estructural.
+
 ## Implementation Concern Map
 
 ### IC-01 — Cálculo puro de métricas temporales
@@ -147,17 +165,20 @@ coherente sin invalidación manual.
   escribe puede degradar el lock; el cálculo es corto y se mantiene dentro del
   lock ya existente.
 
-### IC-03 — Validación offline y documentación operativa
+### IC-03 — Validación offline, rendimiento y concurrencia
 
-- **Purpose**: Demostrar el criterio de aceptación con `ejemplo4.txt` y con
-  fixtures bimodales, y documentar cómo consultar las métricas sin hardware.
-- **Relevant requirements**: SC-004, SC-005, SC-006, NFR-004, C-002, C-005.
+- **Purpose**: Demostrar el criterio de aceptación con `ejemplo4.txt`, con
+  fixtures uniformes (~11 Hz) y bimodales (~58 Hz), y verificar NFR-001/NFR-002.
+- **Relevant requirements**: SC-004, SC-005, SC-006, SC-007, SC-008, NFR-001,
+  NFR-002, NFR-004, C-002, C-005.
 - **Affected surfaces**: `tests/test_timing_metrics.py`,
+  `tests/test_performance.py` (nuevo), `tests/test_concurrency.py` (nuevo),
   `kitty-specs/estabilizacion-adquisicion-api-01M922XQ/quickstart.md`,
   `kitty-specs/estabilizacion-adquisicion-api-01M922XQ/contracts/`.
 - **Sequencing/depends-on**: IC-01, IC-02.
 - **Risks**: `ejemplo4.txt` está en la raíz y no versionado; la prueba debe
-  omitirse limpiamente si el archivo no existe, sin volver frágil la suite.
+  omitirse limpiamente si el archivo no existe. Las pruebas de tiempo deben
+  tolerar ruido del host sin volverse vacuas.
 
 ## Complexity Tracking
 
