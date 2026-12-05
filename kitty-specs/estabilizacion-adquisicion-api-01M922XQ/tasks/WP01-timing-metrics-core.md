@@ -8,6 +8,9 @@ requirement_refs:
 - FR-003
 - FR-004
 - FR-009
+planning_base_branch: feat/vista-dash-en-vivo-flask-serial
+merge_target_branch: feat/vista-dash-en-vivo-flask-serial
+branch_strategy: Planning artifacts for this mission were generated on feat/vista-dash-en-vivo-flask-serial. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/vista-dash-en-vivo-flask-serial unless the human explicitly redirects the landing branch.
 subtasks:
 - T001
 - T002
