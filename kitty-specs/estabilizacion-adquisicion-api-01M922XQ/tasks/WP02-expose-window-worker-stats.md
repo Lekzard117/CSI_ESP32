@@ -4,11 +4,15 @@ title: Exposición en ventana, worker y endpoint
 dependencies:
 - WP01
 requirement_refs:
+- C-001
+- C-003
 - FR-005
 - FR-006
 - FR-007
 - FR-008
 - FR-010
+- NFR-001
+- NFR-002
 planning_base_branch: feat/vista-dash-en-vivo-flask-serial
 merge_target_branch: feat/vista-dash-en-vivo-flask-serial
 branch_strategy: Planning artifacts for this mission were generated on feat/vista-dash-en-vivo-flask-serial. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/vista-dash-en-vivo-flask-serial unless the human explicitly redirects the landing branch.
