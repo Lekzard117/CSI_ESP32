@@ -223,7 +223,7 @@ def stats(self) -> dict:
      dataclass (revisa `src/flask_serial/csi_frame.py`); usa `timestamp` como
      variable controlada y un vector complejo de 2–3 subportadoras.
   3. Casos obligatorios:
-     - **Ventana llena uniforme**: 100 frames cada 100 ms → tasa `10.0`,
+     - **Ventana llena uniforme**: 100 frames cada 10 ms → tasa `100.0`,
        `gap_count = 0`, `buffered = 100`.
      - **Rotación**: `CsiWindow(size=3)` con timestamps `[0.0, 0.1, 0.2]`;
        añadir `0.2 + 1.0` y comprobar que la tasa pasa a reflejar solo
