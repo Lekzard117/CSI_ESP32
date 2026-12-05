@@ -178,11 +178,14 @@ temporal_metrics([0.0, 0.1, 0.2])
 - **Steps**:
   1. Crear `tests/test_timing_metrics.py` (plano, junto a los tests actuales).
   2. Añadir casos:
-     - **Uniforme**: `[0.0, 0.1, 0.2, 0.3]` → tasa `10.0`, media `100.0`,
-       desviación `0.0`, `gap_count = 0`.
-     - **Bimodal**: ráfagas de 5 ms separadas por huecos de 60 ms; comprobar
-       tasa, media, desviación y `gap_count` con valores esperados calculados
-       aparte.
+     - **Uniforme lento**: `[0.0, 0.1, 0.2, 0.3]` → tasa `10.0`, media
+       `100.0`, desviación `0.0`, `gap_count = 3` (los tres intervalos superan
+       40 ms; es la consecuencia esperada del umbral).
+     - **Uniforme rápido**: `[0.0, 0.01, 0.02, 0.03]` → `gap_count = 0`.
+     - **Bimodal de campo (~58 Hz)**: 55 % de intervalos de 5 ms, 25 % de
+       huecos de 49.441 ms y 20 % de intervalos de 10 ms; comprobar
+       `rate_hz_effective = 58.20020281888859`, `gap_count = 25` y
+       `dt_std_ms = 18.84497634220948`, con tolerancia `1e-6`.
      - **Límite 40 ms**: un `dt` de exactamente `40.0` ms **no** cuenta; uno de
        `40.001` ms **sí** cuenta.
      - **Vacío y un frame**: los cuatro valores en cero.
