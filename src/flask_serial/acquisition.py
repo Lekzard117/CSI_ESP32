@@ -144,6 +144,7 @@ class AcquisitionWorker:
     # ------------------------------------------------------------------ #
     @property
     def stats(self) -> dict:
+        window_stats = self.window.stats
         return {
             "port": self.reader.port,
             "alive": self._thread.is_alive() if self._thread else False,
@@ -152,5 +153,9 @@ class AcquisitionWorker:
             "last_frame_age_s": (
                 time.time() - self._last_frame_ts if self._last_frame_ts else None
             ),
-            "compensate_agc": self.compensate_agc, 
+            "compensate_agc": self.compensate_agc,
+            "rate_hz_effective": window_stats["rate_hz_effective"],
+            "dt_mean_ms": window_stats["dt_mean_ms"],
+            "dt_std_ms": window_stats["dt_std_ms"],
+            "gap_count": window_stats["gap_count"],
         }

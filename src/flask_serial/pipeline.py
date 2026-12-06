@@ -18,9 +18,6 @@ being tested (``csi[index-k:index+k]``) so an outlier never falls outside its
 own median/std and is never removed.
 """
 
-"""
-L
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field

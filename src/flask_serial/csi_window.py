@@ -7,12 +7,14 @@ tiempo: tolera pérdida de paquetes sin romper el pipeline.
 from __future__ import annotations
 
 import threading
+import time
 from collections import deque
 from typing import Deque, List, Optional
 
 import numpy as np
 
 from flask_serial.csi_frame import CsiFrame
+from flask_serial.timing import temporal_metrics
 
 
 class CsiWindow:
@@ -23,6 +25,7 @@ class CsiWindow:
         self.n_subcarriers = int(n_subcarriers)
         self._frames: Deque[CsiFrame] = deque(maxlen=self.size)
         self._lock = threading.Lock()
+        self._last_frame_time: Optional[float] = None
         self._total_seen = 0
         self._total_accepted = 0
         self._total_rejected = 0
@@ -38,6 +41,7 @@ class CsiWindow:
                 self._total_rejected += 1
                 return False
             self._frames.append(frame)
+            self._last_frame_time = time.time()
             self._total_accepted += 1
             return True
 
@@ -52,11 +56,16 @@ class CsiWindow:
                 # (pero devolvemos lo que hay para diagnóstico)
                 pass
             frames = list(self._frames)
+            last_frame_time = self._last_frame_time
 
         if not frames:
             return None
 
-        return CsiWindowSnapshot.from_frames(frames, self.n_subcarriers)
+        return CsiWindowSnapshot.from_frames(
+            frames,
+            self.n_subcarriers,
+            last_frame_time=last_frame_time,
+        )
 
     def is_ready(self) -> bool:
         """True cuando hay suficientes frames para correr el pipeline."""
@@ -73,7 +82,7 @@ class CsiWindow:
     @property
     def stats(self) -> dict:
         with self._lock:
-            return {
+            stats = {
                 "size": self.size,
                 "buffered": len(self._frames),
                 "ready": len(self._frames) >= self.size,
@@ -85,6 +94,8 @@ class CsiWindow:
                     if self._total_seen else 0.0
                 ),
             }
+            stats.update(temporal_metrics(f.timestamp for f in self._frames))
+            return stats
 
 
 class CsiWindowSnapshot:
@@ -99,6 +110,7 @@ class CsiWindowSnapshot:
         rssi: np.ndarray,
         agc_gains: np.ndarray,
         noise_floors: np.ndarray,
+        last_frame_time: Optional[float] = None,
     ):
         self.subcarriers = subcarriers      # (n_frames, n_sub)
         self.amplitudes = amplitudes        # (n_frames, n_sub)
@@ -107,9 +119,19 @@ class CsiWindowSnapshot:
         self.rssi = rssi                    # (n_frames,)
         self.agc_gains = agc_gains
         self.noise_floors = noise_floors    # (n_frames,)
+        # Instante de recepción en el host del último frame aceptado. El
+        # timestamp del dispositivo puede ser uptime (no epoch), así que la
+        # frescura de la vista se calcula contra este valor cuando existe.
+        self.last_frame_time = last_frame_time
 
     @classmethod
-    def from_frames(cls, frames: List[CsiFrame], n_sub: int) -> "CsiWindowSnapshot":
+    def from_frames(
+        cls,
+        frames: List[CsiFrame],
+        n_sub: int,
+        *,
+        last_frame_time: Optional[float] = None,
+    ) -> "CsiWindowSnapshot":
         n = len(frames)
         sub = np.zeros((n, n_sub), dtype=np.complex64)
         amp = np.zeros((n, n_sub), dtype=np.float32)
@@ -129,7 +151,10 @@ class CsiWindowSnapshot:
             agc_gains[i] = f.agc_gain_db if f.agc_gain_db is not None else np.nan
             noise_floors[i] = f.noise_floor if f.noise_floor is not None else np.nan
 
-        return cls(sub, amp, ts, macs, rssi, agc_gains, noise_floors)
+        return cls(
+            sub, amp, ts, macs, rssi, agc_gains, noise_floors,
+            last_frame_time=last_frame_time,
+        )
 
     @property
     def shape(self) -> tuple[int, int]:
