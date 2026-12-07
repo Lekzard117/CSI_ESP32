@@ -4,7 +4,7 @@ from __future__ import annotations
 from functools import partial
 
 import numpy as np
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 
 from flask_serial import state as state_module
 
@@ -30,7 +30,7 @@ def list_windows():
 @bp.get("/latest")
 def latest():
     """Última ventana lista para pipeline."""
-    port = request.args.get("port", "/dev/ttyUSB0")
+    port = request.args.get("port", "/dev/ttyACM0")
     s = _get_state()
     if s is None:
         return jsonify({"error": "app_state not initialized"}), 503
@@ -62,7 +62,7 @@ def latest():
 @bp.post("/process")
 def process():
     """Corre el pipeline sobre la ventana actual."""
-    port = request.args.get("port", "/dev/ttyUSB0")
+    port = request.args.get("port", "/dev/ttyACM0")
     s = _get_state()
     if s is None:
         return jsonify({"error": "app_state not initialized"}), 503
@@ -77,17 +77,33 @@ def process():
 
     # Import lazy: scipy solo se carga cuando se usa el pipeline
     from flask_serial.pipeline import (
-        Pipeline, agc_compensation, hampel_filter,
-        savgol_filter, temporal_variance,
+        Pipeline, agc_compensation, frame_energy_normalization,
+        hampel_filter, remove_dc_subcarrier, savgol_filter,
+        temporal_variance,
     )
 
     snap = window.snapshot()
-    pipeline = Pipeline(stages=[
-        ("agc", agc_compensation),
+
+    # El pipeline se arma según la configuración del entorno. Así la lista
+    # ``stages`` que se devuelve refleja exactamente lo que se ejecutó.
+    stages = [("dc", remove_dc_subcarrier)]
+    if current_app.config.get("PIPELINE_COMPENSATE_AGC", False):
+        stages.append((
+            "agc",
+            partial(agc_compensation, agc_gains=snap.agc_gains),
+        ))
+    stages.extend([
         ("hampel", partial(hampel_filter, k=3, nsigma=3)),
         ("savgol", partial(savgol_filter, window_length=15, polyorder=3)),
-        ("variance", partial(temporal_variance, frame_size=5)),
     ])
+    if current_app.config.get("PIPELINE_ENERGY_NORMALIZATION", False):
+        stages.append((
+            "energy",
+            partial(frame_energy_normalization, enabled=True),
+        ))
+    stages.append(("variance", partial(temporal_variance, frame_size=5)))
+
+    pipeline = Pipeline(stages=stages)
 
     try:
         scores = pipeline.run(snap.amplitudes)
@@ -97,6 +113,7 @@ def process():
     scores_json = np.where(np.isnan(scores), None, scores).tolist()
     return jsonify({
         "stages": pipeline.stage_names,
-        "shape": list(snap.shape),
+        # La forma publicada es la del resultado real (sin la columna DC).
+        "shape": list(scores.shape),
         "motion_scores": scores_json,
     })

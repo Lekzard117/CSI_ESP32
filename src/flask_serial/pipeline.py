@@ -39,14 +39,57 @@ def get_amplitude(data: "Array") -> Array:
     return np.abs(np.squeeze(data))
 
 
-def agc_compensation(data: Array, rssi: float = -65, noise_floor: float = -90) -> Array:
-    """Stage 2: normalise across automatic-gain steps.
+def agc_compensation(data: Array, agc_gains: Array | None = None) -> Array:
+    """Stage 2: undo the receiver's hardware AGC using the reported gain.
 
-    A hardware gain step multiplies every subcarrier of a frame by the same
-    constant. Dividing each frame by its own mean energy cancels that constant,
-    so frames become directly comparable regardless of the receiver's AGC.
+    The ESP32 reports ``agc_gain`` (dB) for every frame. A gain step multiplies
+    every subcarrier of that frame by ``10 ** (gain_db / 20)``, so the inverse
+    factor ``10 ** (-gain_db / 20)`` removes it while preserving the relative
+    power between frames (and therefore the motion signal).
+
+    Parameters
+    ----------
+    data:
+        Amplitude matrix ``(n_frames, n_subcarriers)``.
+    agc_gains:
+        Per-frame hardware gain in dB, shape ``(n_frames,)``. ``None``, ``NaN``
+        or non-positive gains are treated as "no gain information": that frame
+        is left untouched instead of being guessed.
+
+    Notes
+    -----
+    This stage deliberately does **not** normalise by frame energy. That would
+    also erase real power changes caused by motion; use
+    :func:`frame_energy_normalization` explicitly if that is what you want.
     """
-    data = data.astype(np.float64, copy=False)
+    data = np.asarray(data, dtype=np.float64)
+    if agc_gains is None:
+        return data
+
+    gains = np.asarray(agc_gains, dtype=np.float64).reshape(-1)
+    if gains.size != data.shape[0]:
+        raise ValueError(
+            f"agc_gains must have one value per frame: "
+            f"{gains.size} gains for {data.shape[0]} frames"
+        )
+
+    rho = np.ones_like(gains)
+    usable = np.isfinite(gains) & (gains > 0.0)
+    rho[usable] = 10.0 ** (-gains[usable] / 20.0)
+    return data * rho[:, None]
+
+
+def frame_energy_normalization(data: Array, enabled: bool = False) -> Array:
+    """Stage 2b: optional per-frame energy normalisation (disabled by default).
+
+    Dividing each frame by its own RMS equalises overall power across frames.
+    That cancels AGC steps too, but it also erases genuine power changes caused
+    by motion, so it is opt-in only (``PIPELINE_ENERGY_NORMALIZATION=1``).
+    Keep it off when the goal is motion detection.
+    """
+    if not enabled:
+        return np.asarray(data)
+    data = np.asarray(data, dtype=np.float64)
     frame_power = np.sqrt(np.mean(data ** 2, axis=1, keepdims=True)) + 1e-12
     return data / frame_power
 
@@ -89,8 +132,27 @@ def savgol_filter(data: Array, window_length: int = 15, polyorder: int = 3) -> A
     return _scipy_savgol(data, window_length=window_length, polyorder=polyorder, axis=0)
 
 
+# Tras descartar las guardas (6 bajas + 5 altas) el ESP32 deja la subportadora
+# central en el índice 26. Llega siempre a cero: es un DC offset del hardware,
+# no información del canal, y añade una columna de varianza nula al pipeline.
+DC_SUBCARRIER_INDEX = 26
+
+
+def remove_dc_subcarrier(data: Array) -> Array:
+    """Stage 5a: drop the hardware DC subcarrier (index 26 after trimming).
+
+    Some captures only expose fewer columns (e.g. synthetic tests); in that
+    case the matrix is returned unchanged.
+    """
+    data = np.asarray(data)
+    if data.ndim == 2 and data.shape[1] > DC_SUBCARRIER_INDEX:
+        data = np.delete(data, 26, axis=1)
+    return data
+
+
 def subcarrier_selection(data: Array, keep: int = 2) -> Array:
-    """Stage 5: keep the `keep` most temporally-variant subcarriers."""
+    """Stage 5: drop the DC bin, then keep the `keep` most variant subcarriers."""
+    data = remove_dc_subcarrier(data)
     variances = np.var(data, axis=0)
     top = np.argsort(variances)[-int(keep):]
     return data[:, top]

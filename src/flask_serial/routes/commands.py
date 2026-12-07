@@ -26,7 +26,7 @@ def _get_reader(port: str):
 @bp.post("/settime")
 def settime():
     payload = request.get_json(silent=True) or {}
-    port = payload.get("port", "/dev/ttyUSB0")
+    port = payload.get("port", "/dev/ttyACM0")
     unix_seconds = payload.get("unix_seconds", int(time.time()))
 
     reader, err = _get_reader(port)
@@ -48,7 +48,7 @@ def settime():
 @bp.post("/reset")
 def reset():
     payload = request.get_json(silent=True) or {}
-    port = payload.get("port", "/dev/ttyUSB0")
+    port = payload.get("port", "/dev/ttyACM0")
 
     reader, err = _get_reader(port)
     if err:

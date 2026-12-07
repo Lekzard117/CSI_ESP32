@@ -14,7 +14,7 @@ from typing import Deque, List, Optional
 import numpy as np
 
 from flask_serial.csi_frame import CsiFrame
-from flask_serial.timing import temporal_metrics
+from flask_serial.timing import temporal_metrics, unwrap_timestamps
 
 
 class CsiWindow:
@@ -150,6 +150,11 @@ class CsiWindowSnapshot:
             macs.append(f.source_mac)
             agc_gains[i] = f.agc_gain_db if f.agc_gain_db is not None else np.nan
             noise_floors[i] = f.noise_floor if f.noise_floor is not None else np.nan
+
+        # El reloj del ESP32 puede reiniciarse y devolver el timestamp a casi
+        # cero. Publicamos la secuencia desenvuelta para que la vista no la
+        # marque como no monótona; los frames crudos no se modifican.
+        ts = np.asarray(unwrap_timestamps(ts), dtype=np.float64)
 
         return cls(
             sub, amp, ts, macs, rssi, agc_gains, noise_floors,

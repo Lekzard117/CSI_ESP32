@@ -16,8 +16,10 @@ import pytest
 from flask_serial.pipeline import (
     Pipeline,
     agc_compensation,
+    frame_energy_normalization,
     get_amplitude,
     hampel_filter,
+    remove_dc_subcarrier,
     savgol_filter,
     subcarrier_selection,
     temporal_variance,
@@ -79,18 +81,66 @@ def test_savgol_smooths_without_phase_shift():
     assert np.abs(smoothed[150, 0] - sig[150, 0]) < 0.05
 
 
-def test_agc_compensation_normalizes_frame_energy():
-    amp = np.abs(_synthetic_window())
-    amp[:, :] = 1.0
-    amp[:10, :] = 3.0  # simulated hardware gain step: same factor, all subcarriers
+def test_agc_compensation_uses_reported_hardware_gain():
+    amp = np.ones((4, 8))
+    gains_db = np.array([0.0, 20.0, 40.0, 60.0])
 
-    corrected = agc_compensation(amp, rssi=-65, noise_floor=-90)
+    corrected = agc_compensation(amp, agc_gains=gains_db)
 
     assert corrected.shape == amp.shape
     assert np.all(np.isfinite(corrected))
-    # Per-frame energy equalised: the gain step is removed from energy.
-    energies = np.sqrt(np.mean(corrected ** 2, axis=1))
+    # rho = 10 ** (-gain_db / 20); the frame with 0 dB stays equal to 1.
+    assert np.allclose(corrected[:, 0], [1.0, 0.1, 0.01, 0.001], atol=1e-12)
+    # All subcarriers of a frame receive the same factor (no shape distortion).
+    assert np.allclose(corrected, corrected[:, [0]])
+
+
+def test_agc_compensation_without_gain_leaves_data_untouched():
+    amp = np.arange(12, dtype=float).reshape(3, 4)
+
+    assert np.array_equal(agc_compensation(amp), amp)
+    nan_gains = np.array([np.nan, -1.0, 0.0])
+    assert np.array_equal(agc_compensation(amp, agc_gains=nan_gains), amp)
+
+
+def test_frame_energy_normalization_is_opt_in():
+    amp = np.ones((5, 6))
+    amp[:2] = 3.0
+
+    disabled = frame_energy_normalization(amp)
+    assert np.array_equal(disabled, amp)
+
+    enabled = frame_energy_normalization(amp, enabled=True)
+    energies = np.sqrt(np.mean(enabled ** 2, axis=1))
     assert np.allclose(energies, 1.0, atol=1e-6)
+
+
+def test_remove_dc_subcarrier_drops_column_26_and_keeps_the_rest():
+    amp = np.arange(30, dtype=float).reshape(1, 30)
+
+    cleaned = remove_dc_subcarrier(amp)
+
+    assert cleaned.shape == (1, 29)
+    assert np.array_equal(cleaned, np.delete(amp, 26, axis=1))
+
+
+def test_remove_dc_subcarrier_is_safe_for_narrow_matrices():
+    amp = np.arange(10, dtype=float).reshape(2, 5)
+
+    assert np.array_equal(remove_dc_subcarrier(amp), amp)
+
+
+def test_subcarrier_selection_excludes_dc_before_ranking():
+    amp = np.zeros((100, 30))
+    amp[:, 26] = np.sin(np.linspace(0, 20, 100))  # highest variance: DC
+    amp[:, 0] = np.sin(np.linspace(0, 4, 100))
+    amp[:, 5] = 3.0 * np.sin(np.linspace(0, 8, 100))
+
+    selected = subcarrier_selection(amp, keep=2)
+
+    assert selected.shape == (100, 2)
+    assert np.allclose(selected[:, 0], amp[:, 0])
+    assert np.allclose(selected[:, 1], amp[:, 5])
 
 
 def test_subcarrier_selection_keeps_top_variance_indices():

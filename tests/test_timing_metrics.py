@@ -11,7 +11,11 @@ from pathlib import Path
 
 import pytest
 
-from flask_serial.timing import GAP_THRESHOLD_MS, temporal_metrics
+from flask_serial.timing import (
+    GAP_THRESHOLD_MS,
+    temporal_metrics,
+    unwrap_timestamps,
+)
 
 REPO_ROOT = Path(__file__).parents[1]
 EJEMPLO4 = REPO_ROOT / "ejemplo4.txt"
@@ -55,6 +59,29 @@ def test_non_monotonic_timestamps_do_not_raise():
     assert metrics["rate_hz_effective"] == pytest.approx(20.0, abs=1e-9)
     assert math.isfinite(metrics["dt_mean_ms"])
     assert math.isfinite(metrics["dt_std_ms"])
+
+
+def test_wrap_is_unwrapped_and_keeps_rate_positive():
+    # Captura DataIQ: el contador del ESP32 vuelve a ~0 tras 228 s.
+    wrapped = [228.244, 228.249, 228.308, 0.219066, 0.224574]
+
+    unwrapped = unwrap_timestamps(wrapped)
+
+    assert unwrapped == sorted(unwrapped)
+    assert unwrapped[3] == pytest.approx(228.408, abs=1e-9)
+
+    metrics = temporal_metrics(wrapped)
+    assert metrics["rate_hz_effective"] > 0.0
+    assert math.isfinite(metrics["rate_hz_effective"])
+    assert metrics["dt_mean_ms"] > 0.0
+    assert metrics["dt_std_ms"] >= 0.0
+    # El salto de wrap se trata como un hueco de 100 ms, no como un dt negativo.
+    assert metrics["gap_count"] == 2
+
+
+def test_small_out_of_order_is_not_treated_as_wrap():
+    # El jitter normal no es un reinicio de reloj: se deja intacto.
+    assert unwrap_timestamps([0.0, 0.2, 0.1]) == [0.0, 0.2, 0.1]
 
 
 def test_rate_uses_n_minus_one_intervals():

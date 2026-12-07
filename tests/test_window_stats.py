@@ -111,6 +111,17 @@ def test_rotation_uses_only_retained_frames():
     assert stats["gap_count"] == 2
 
 
+def test_snapshot_unwraps_device_clock_reset():
+    window = CsiWindow(size=10)
+    for ts in (228.244, 228.249, 228.308, 0.219066, 0.224574):
+        window.append(_frame(ts))
+
+    snapshot = window.snapshot()
+
+    assert np.all(np.diff(snapshot.timestamps) > 0)
+    assert window.stats["rate_hz_effective"] > 0.0
+
+
 def test_window_counts_gaps():
     window = CsiWindow(size=10)
     for ts in (0.0, 0.01, 0.06, 0.07):
@@ -166,8 +177,10 @@ def test_status_endpoint_exposes_metrics_in_windows_and_workers():
     # Contrato aditivo: claves previas siguen presentes.
     for key in ("buffered", "ready", "size", "rejection_rate"):
         assert key in body["state"]["windows"][PORT]
-    for key in ("frames_ingested", "frames_dropped", "compensate_agc"):
+    for key in ("frames_ingested", "frames_dropped"):
         assert key in body["state"]["workers"][PORT]
+    # La adquisición ya no compensa AGC: no debe anunciar ese estado.
+    assert "compensate_agc" not in body["state"]["workers"][PORT]
 
 
 def test_status_endpoint_keeps_previous_contract_without_workers():

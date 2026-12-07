@@ -38,14 +38,18 @@ def create_app(config: dict | None = None) -> Flask:
     app = Flask(__name__)
     app.config.from_mapping(
         SECRET_KEY="dev-key-change-me",
-        SERIAL_PORTS="/dev/ttyUSB0",
-        SERIAL_BAUD=int(os.getenv("SERIAL_BAUD", "115200")),  # ⚠️ 115200, no 921600
+        SERIAL_PORTS="/dev/ttyACM0",
+        SERIAL_BAUD=int(os.getenv("SERIAL_BAUD", "921600")),  # ⚠️ 115200, no 921600
         PIPELINE_WINDOW_SIZE=int(os.getenv("PIPELINE_WINDOW_SIZE", "100")),
         #PIPELINE_KEEP_SUBCARRIERS=int(os.getenv("PIPELINE_KEEP_SUBCARRIERS", "2")),
         PIPELINE_N_SUBCARRIERS=int(os.getenv("PIPELINE_N_SUBCARRIERS", "53")),
         PIPELINE_TRIM_GUARD=os.getenv("PIPELINE_TRIM_GUARD", "1") == "1",
-        PIPELINE_COMPENSATE_AGC=os.getenv("PIPELINE_COMPENSATE_AGC", "0") == "1", 
-
+        # AGC por ganancia de hardware: opt-in explícito (por defecto, off).
+        PIPELINE_COMPENSATE_AGC=os.getenv("PIPELINE_COMPENSATE_AGC", "0") == "1",
+        # Normalización por energía: off por defecto porque borra movimiento.
+        PIPELINE_ENERGY_NORMALIZATION=(
+            os.getenv("PIPELINE_ENERGY_NORMALIZATION", "0") == "1"
+        ),
     )
     if config:
         app.config.update(config)
@@ -79,7 +83,6 @@ def create_app(config: dict | None = None) -> Flask:
         state_module.app_state = state_module.AppState(
             window_size=app.config["PIPELINE_WINDOW_SIZE"],
             n_subcarriers=app.config["PIPELINE_N_SUBCARRIERS"],
-            compensate_agc=app.config["PIPELINE_COMPENSATE_AGC"],
         )
         state_module.app_state.start()
         atexit.register(state_module.app_state.stop)
