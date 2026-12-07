@@ -1,0 +1,179 @@
+{
+  "event_count": 35,
+  "last_event_id": "01M8QJCGWYKXMP0VXP3R19WAHH",
+  "materialized_at": "2026-12-01T01:09:26.558127+00:00",
+  "mission_number": "3",
+  "mission_slug": "vista-dash-en-vivo-flask-serial-01M8G9KT",
+  "mission_type": "software-dev",
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 5,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "opencode",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "lane": "done",
+      "last_event_id": "01M8QJBZEYSE3QKT916Y7AXKY8",
+      "last_transition_at": "2026-12-01T01:09:08.702891+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: immutable ViewSnapshot DTO, ViewSource protocol, stateless CsiWindowViewSource and 8 passing pytest tests",
+        "Review passed: immutable ViewSnapshot DTO matches schema keys; ViewSource protocol seam present; stateless CsiWindowViewSource derives iq and |I+jQ| from published subcarriers; 8/8 tests pass; no AGC/Hampel/SSNR/pipeline; routes and /api/latest untouched"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/home/lekzard117/Documentos/CSI-ESP/kitty-specs/vista-dash-en-vivo-flask-serial-01M8G9KT/tasks/WP01-view-data-foundation/review-cycle-1.md",
+        "reference": "review-cycle://vista-dash-en-vivo-flask-serial-01M8G9KT/WP01-view-data-foundation/review-cycle-1.md",
+        "reviewer": "user",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 20927,
+      "shell_pid_created_at": "1796077990.32",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done",
+        "T005": "done"
+      }
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "opencode",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "lane": "done",
+      "last_event_id": "01M8QJC425YTJSDS0AX0K5S3DV",
+      "last_transition_at": "2026-12-01T01:09:13.413346+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: GET /views/latest returns ViewSnapshot for all four statuses (200), injectable source, local-only CORS for CSI_VIEW_PORT, /api/latest untouched, 17 new route tests pass (25 views tests total)",
+        "Review passed: /views/latest only new rule, all four statuses return 200 with schema keys, injectable source, CORS restricted to localhost/127.0.0.1 at CSI_VIEW_PORT and absent from /api/*, /api/latest untouched, no Dash or acquisition coupling, 25 views tests pass"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/home/lekzard117/Documentos/CSI-ESP/kitty-specs/vista-dash-en-vivo-flask-serial-01M8G9KT/tasks/WP02-view-http-contract/review-cycle-1.md",
+        "reference": "review-cycle://vista-dash-en-vivo-flask-serial-01M8G9KT/WP02-view-http-contract/review-cycle-1.md",
+        "reviewer": "user",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 23181,
+      "shell_pid_created_at": "1796078604.46",
+      "subtasks": {
+        "T006": "done",
+        "T007": "done",
+        "T008": "done",
+        "T009": "done",
+        "T010": "done"
+      }
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "opencode",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "lane": "done",
+      "last_event_id": "01M8QJC8NB3RKE18PP66NCKS4S",
+      "last_transition_at": "2026-12-01T01:09:18.124008+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: separate Dash process (runner), schema validation, last-valid retention for stale/no_data/network/port_change, no control components, no processing, loopback bind; 19 new tests pass (44 views tests total)",
+        "Review passed: independent Dash process (runner.py binds 127.0.0.1:CSI_VIEW_PORT, no create_app/acquisition imports), heatmap and I/Q figures use API-provided raw amplitudes, last-valid retention verified for stale/no_data/network/port_change, no acquisition controls or processing functions, schema validator mirrors contract without new deps, 19 dash tests + 44 views tests pass, runner serves HTTP 200 locally"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/home/lekzard117/Documentos/CSI-ESP/kitty-specs/vista-dash-en-vivo-flask-serial-01M8G9KT/tasks/WP03-independent-dash-view/review-cycle-1.md",
+        "reference": "review-cycle://vista-dash-en-vivo-flask-serial-01M8G9KT/WP03-independent-dash-view/review-cycle-1.md",
+        "reviewer": "opencode",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 24764,
+      "shell_pid_created_at": "1796078940.7",
+      "subtasks": {
+        "T011": "done",
+        "T012": "done",
+        "T013": "done",
+        "T014": "done",
+        "T015": "done",
+        "T016": "done"
+      }
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "opencode",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "lane": "done",
+      "last_event_id": "01M8QJCD09GDNCA7G54CRT1743",
+      "last_transition_at": "2026-12-01T01:09:22.569631+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: tests/views/test_integration.py covers T017-T020 (fake window -> CsiWindowViewSource -> /views/latest -> Dash callback; freshness<=2s and stale age; no_data/network/port_change retention; no synthetic zeros; /api/latest intact and only /views/latest new; NFR-005 20 ticks at 100ms = 40 frames, 244.07ms total, 80.17ms max). T018 found a frozen retained-age defect; targeted fix in dash_app.py applied with ACTIVE_WP_SCOPE_VIOLATION warning documented. pytest tests/views -q: 55 passed.",
+        "Review passed: integration tests call real create_app() and create_dash_app(), cover T017-T020 freshness/stale/retention/no-synthetic/port_change/route-map/NFR-005, /api/latest remains processing.latest and only /views/latest is new; 55 views tests pass. Scope exception accepted: dash_app.py age fix is minimal, covered by T018 and existing WP03 tests, and WP05 will document the age semantics."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/home/lekzard117/Documentos/CSI-ESP/kitty-specs/vista-dash-en-vivo-flask-serial-01M8G9KT/tasks/WP04-integration-verification/review-cycle-1.md",
+        "reference": "review-cycle://vista-dash-en-vivo-flask-serial-01M8G9KT/WP04-integration-verification/review-cycle-1.md",
+        "reviewer": "opencode",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 26819,
+      "shell_pid_created_at": "1796079464.58",
+      "subtasks": {
+        "T017": "done",
+        "T018": "done",
+        "T019": "done",
+        "T020": "done"
+      }
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "opencode",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "lane": "done",
+      "last_event_id": "01M8QJCGWYKXMP0VXP3R19WAHH",
+      "last_transition_at": "2026-12-01T01:09:26.558127+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: operational docs match implemented two-process view, port naming and cache-age semantics",
+        "Review passed: docs match implemented two-process runbook, env-var separation, observation-only guarantee and cache-age semantics"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/home/lekzard117/Documentos/CSI-ESP/kitty-specs/vista-dash-en-vivo-flask-serial-01M8G9KT/tasks/WP05-operational-documentation-sync/review-cycle-1.md",
+        "reference": "review-cycle://vista-dash-en-vivo-flask-serial-01M8G9KT/WP05-operational-documentation-sync/review-cycle-1.md",
+        "reviewer": "user",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 30759,
+      "shell_pid_created_at": "1796080014.05",
+      "subtasks": {
+        "T021": "done",
+        "T022": "done",
+        "T023": "done"
+      }
+    }
+  }
+}

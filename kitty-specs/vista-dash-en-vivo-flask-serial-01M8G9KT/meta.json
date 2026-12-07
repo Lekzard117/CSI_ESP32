@@ -1,0 +1,32 @@
+{
+  "accept_commit": "a63ab557d9480469c0cb9d55bd416285b100fe08",
+  "acceptance_history": [
+    {
+      "accept_commit": "a63ab557d9480469c0cb9d55bd416285b100fe08",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-01T01:08:35.326435+00:00",
+      "accepted_by": "opencode",
+      "accepted_from_commit": "b927d5f8a88a70e618976caba79aa251e33406d9"
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-01T01:08:35.326435+00:00",
+  "accepted_by": "opencode",
+  "accepted_from_commit": "b927d5f8a88a70e618976caba79aa251e33406d9",
+  "baseline_merge_commit": "026b30d9bad573e4d62fd25b063a2bdfaa139795",
+  "created_at": "2026-11-28T05:21:36.100705+00:00",
+  "flattened": true,
+  "friendly_name": "Vista Dash en vivo sobre Flask Serial",
+  "mission_id": "01M8G9KTJ56B5DD0DFNKKEVBWY",
+  "mission_number": 3,
+  "mission_slug": "vista-dash-en-vivo-flask-serial-01M8G9KT",
+  "mission_type": "software-dev",
+  "purpose_context": "El pipeline Flask Serial está sujeto a calibraciones en varios niveles; se busca una vista adaptable y escalable que permita observar las matrices de amplitudes y varianza a medida que se procesan, sin acoplarse a la calibración actual, como apoyo a las actividades OE1 y OE2 descritas en objectives.md.",
+  "purpose_tldr": "Visualizar en vivo las matrices CSI del servidor Flask para apoyar calibración y análisis posterior.",
+  "slug": "vista-dash-en-vivo-flask-serial-01M8G9KT",
+  "status_phase": "1",
+  "target_branch": "feat/vista-dash-en-vivo-flask-serial",
+  "topology": "single_branch",
+  "vcs": "git",
+  "vcs_locked_at": "2026-11-28T06:54:26.933461+00:00"
+}

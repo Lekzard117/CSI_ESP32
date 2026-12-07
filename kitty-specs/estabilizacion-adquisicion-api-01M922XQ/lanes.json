@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "mission_slug": "estabilizacion-adquisicion-api-01M922XQ",
+  "mission_id": "01M922XQD42TFFYETHC4YT4095",
+  "mission_branch": "kitty/mission-estabilizacion-adquisicion-api-01M922XQ",
+  "target_branch": "feat/vista-dash-en-vivo-flask-serial",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "src/flask_serial/timing.py",
+        "tests/test_timing_metrics.py"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "src/flask_serial/acquisition.py",
+        "src/flask_serial/csi_window.py",
+        "tests/test_concurrency.py",
+        "tests/test_performance.py",
+        "tests/test_window_stats.py"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    }
+  ],
+  "computed_at": "2026-12-05T03:39:59.994320+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "97e521e8e80516d37593fa2133a275a8e0ff3b94"
+}

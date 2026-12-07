@@ -13,7 +13,7 @@ bp = Blueprint("stream", __name__, url_prefix="/api")
 @bp.get("/stream")
 def stream():
     """Server-Sent Events: una línea CSI por evento."""
-    port = request.args.get("port", "/dev/ttyUSB0")
+    port = request.args.get("port", "/dev/ttyACM0")
     limit = request.args.get("limit", type=int)
 
     s = state_module.app_state
@@ -44,7 +44,7 @@ def stream():
 @bp.get("/read")
 def read_once():
     """Lee la última ventana como JSON (polling simple)."""
-    port = request.args.get("port", "/dev/ttyUSB0")
+    port = request.args.get("port", "/dev/ttyACM0")
     s = state_module.app_state
     if s is None:
         return jsonify({"error": "app_state not initialized"}), 503

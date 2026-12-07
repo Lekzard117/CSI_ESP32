@@ -1,0 +1,86 @@
+openapi: 3.0.3
+info:
+  title: CSI View API
+  version: 0.1.0
+  description: Contrato de lectura en vivo para la vista Dash. No reemplaza a /api/latest.
+paths:
+  /views/latest:
+    get:
+      summary: Último snapshot de vista con I/Q complejo y amplitud cruda
+      operationId: getViewLatest
+      parameters:
+        - name: port
+          in: query
+          required: false
+          schema:
+            type: string
+            default: /dev/ttyUSB0
+      responses:
+        '200':
+          description: Snapshot disponible, incompleto o sin datos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ViewSnapshotResponse'
+        '404':
+          description: Puerto desconocido — se reporta como status=no_data en 200 cuando el window existe; 404 se reserva para configuraciones inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    ViewSnapshotResponse:
+      type: object
+      required: [port, status, shape, timestamps, iq, amplitudes, generated_at, age_seconds, warnings]
+      properties:
+        port:
+          type: string
+          example: /dev/ttyUSB0
+        status:
+          type: string
+          enum: [no_data, warming_up, ok, stale]
+        shape:
+          type: array
+          items: {type: integer}
+          minItems: 2
+          maxItems: 2
+          example: [100, 53]
+        timestamps:
+          type: array
+          items: {type: number, format: double}
+        iq:
+          type: object
+          required: [real, imag]
+          properties:
+            real:
+              type: array
+              items:
+                type: array
+                items: {type: number, format: float}
+            imag:
+              type: array
+              items:
+                type: array
+                items: {type: number, format: float}
+        amplitudes:
+          type: array
+          items:
+            type: array
+            items: {type: number, format: float}
+          description: Derivada cruda |I+jQ| del mismo vector; sin AGC/Hampel/SSNR.
+        generated_at:
+          type: string
+          format: date-time
+        age_seconds:
+          type: number
+          minimum: 0
+        warnings:
+          type: array
+          items: {type: string}
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

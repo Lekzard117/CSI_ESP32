@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "mission_slug": "vista-dash-en-vivo-flask-serial-01M8G9KT",
+  "mission_id": "01M8G9KTJ56B5DD0DFNKKEVBWY",
+  "mission_branch": "kitty/mission-vista-dash-en-vivo-flask-serial-01M8G9KT",
+  "target_branch": "feat/vista-dash-en-vivo-flask-serial",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "src/flask_serial/views/__init__.py",
+        "src/flask_serial/views/models.py",
+        "src/flask_serial/views/source.py",
+        "tests/views/__init__.py",
+        "tests/views/test_source.py"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "pyproject.toml",
+        "src/flask_serial/__init__.py",
+        "src/flask_serial/views/routes.py",
+        "tests/views/test_routes.py"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "src/flask_serial/views/dash_app.py",
+        "src/flask_serial/views/runner.py",
+        "src/flask_serial/views/validation.py",
+        "tests/views/test_dash_layout.py"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "tests/views/test_integration.py"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering",
+        "tests"
+      ],
+      "depends_on_lanes": [
+        "lane-c"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "kitty-specs/vista-dash-en-vivo-flask-serial-01M8G9KT/contracts/dash-polling.md",
+        "kitty-specs/vista-dash-en-vivo-flask-serial-01M8G9KT/data-model.md",
+        "kitty-specs/vista-dash-en-vivo-flask-serial-01M8G9KT/quickstart.md"
+      ],
+      "predicted_surfaces": [
+        "planning"
+      ],
+      "depends_on_lanes": [
+        "lane-d"
+      ],
+      "parallel_group": 4
+    }
+  ],
+  "computed_at": "2026-11-28T06:21:46.505192+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [
+    "WP05"
+  ],
+  "planning_commit_sha": "1e7cad628f52240ae97b535af603552a120ae661"
+}

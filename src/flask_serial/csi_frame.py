@@ -59,9 +59,7 @@ class CsiFrame:
         noise_floor: Optional[int]= None,
         agc_gain_db: Optional[float] = None,
         fft_gain_db: Optional[float] = None,
-        
         trim_guard: bool = True,
-        compensate_agc: bool = True,
     ) -> "CsiFrame":
         """Convierte la lista cruda [imag0, real0, imag1, real1, ...] a complejo.
 
@@ -72,6 +70,12 @@ class CsiFrame:
 
         Nota: algunos forks emiten [I0, Q0, ...]. Si los scores salen
         invertidos, cambiar `real = arr[0::2]`.
+
+        Este método **solo parsea** el dato: no aplica compensación AGC. La
+        ganancia del hardware se conserva en ``agc_gain_db`` para que la
+        aplique explícitamente ``pipeline.agc_compensation``. Mezclar ambas
+        responsabilidades duplicaba la compensación y hacía imposible saber
+        qué etapa estaba activa.
         """
         #lista de enteros I/Q a arreglo NumPy float
         arr = np.asarray(csi_data, dtype=np.float32)
@@ -97,14 +101,8 @@ class CsiFrame:
         if trim_guard:
             z = z[GUARD_LOW:N_SUBCARRIERS - GUARD_HIGH]
 
-        # LA COMPENSACIÓN AGC ===========================================================================
+        # Solo se extrae la amplitud; la compensación AGC vive en el pipeline.
         amplitudes = np.abs(z).astype(np.float32)
-
-        if compensate_agc and agc_gain_db is not None and agc_gain_db > 0:
-            # rho = 1 / 10^(AGC/20)
-            rho = float(10 ** (-agc_gain_db / 20.0))
-            z = z * rho
-            amplitudes = amplitudes * rho
 
         # Detectar validez: al menos 1 subportadora no nula
         n_valid = int(np.count_nonzero(np.abs(z)))

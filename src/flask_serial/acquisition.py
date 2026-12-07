@@ -30,13 +30,11 @@ class AcquisitionWorker:
         *,
         trim_guard: bool = True,
         skip_null_mac: bool = True,
-        compensate_agc: bool = True,
     ):
         self.reader = reader
         self.window = window
         self.trim_guard = trim_guard
         self.skip_null_mac = skip_null_mac
-        self.compensate_agc = compensate_agc
 
         self._thread: Optional[threading.Thread] = None
         self._stop_event = threading.Event()
@@ -133,7 +131,6 @@ class AcquisitionWorker:
                 trim_guard=self.trim_guard,
                 agc_gain_db=line.agc_gain,
                 fft_gain_db=line.fft_gain,
-                compensate_agc=self.compensate_agc,
             )
         except Exception:
             logger.exception("Failed to build CsiFrame")
@@ -144,6 +141,7 @@ class AcquisitionWorker:
     # ------------------------------------------------------------------ #
     @property
     def stats(self) -> dict:
+        window_stats = self.window.stats
         return {
             "port": self.reader.port,
             "alive": self._thread.is_alive() if self._thread else False,
@@ -152,5 +150,11 @@ class AcquisitionWorker:
             "last_frame_age_s": (
                 time.time() - self._last_frame_ts if self._last_frame_ts else None
             ),
-            "compensate_agc": self.compensate_agc, 
+            # La adquisición ya no compensa AGC: solo parsea y publica
+            # ``agc_gain_db``. El estado real de AGC se ve en ``/api/process``
+            # mediante la lista de ``stages`` que realmente se ejecutaron.
+            "rate_hz_effective": window_stats["rate_hz_effective"],
+            "dt_mean_ms": window_stats["dt_mean_ms"],
+            "dt_std_ms": window_stats["dt_std_ms"],
+            "gap_count": window_stats["gap_count"],
         }
