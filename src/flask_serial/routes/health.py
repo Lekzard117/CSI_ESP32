@@ -30,6 +30,10 @@ def config():
         "pipeline_window_size": current_app.config.get("PIPELINE_WINDOW_SIZE"),
         "pipeline_n_subcarriers": current_app.config.get("PIPELINE_N_SUBCARRIERS"),
         "pipeline_trim_guard": current_app.config.get("PIPELINE_TRIM_GUARD"),
+        "pipeline_compensate_agc": current_app.config.get("PIPELINE_COMPENSATE_AGC"),
+        "pipeline_energy_normalization": current_app.config.get(
+            "PIPELINE_ENERGY_NORMALIZATION"
+        ),
     })
 
 

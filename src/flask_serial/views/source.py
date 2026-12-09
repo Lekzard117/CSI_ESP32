@@ -15,7 +15,7 @@ import numpy as np
 from flask_serial.views.models import FreshnessStatus, IqMatrix, ViewSnapshot
 
 STALE_AFTER_SECONDS = 2.0
-DEFAULT_PORT = "/dev/ttyUSB0"
+DEFAULT_PORT = "/dev/ttyACM0"
 
 logger = logging.getLogger(__name__)
 
@@ -84,7 +84,14 @@ class CsiWindowViewSource:
             )
             return _empty_snapshot(normalized, generated_at, ("lag_mismatch",))
 
-        age_seconds = max(0.0, now_epoch - max(timestamps))
+        # El timestamp del ESP32 puede ser uptime (p. ej. 447 s), no epoch
+        # Unix. Si la ventana expone el instante de recepción en el host,
+        # úsalo para medir frescura; si no, cae al timestamp del frame.
+        host_last_frame = getattr(snapshot, "last_frame_time", None)
+        if isinstance(host_last_frame, (int, float)) and host_last_frame > 0:
+            age_seconds = max(0.0, now_epoch - float(host_last_frame))
+        else:
+            age_seconds = max(0.0, now_epoch - max(timestamps))
         status = _classify_status(snapshot, age_seconds, ready=_is_ready(window, csi.shape[0]))
         warnings = _warnings(
             snapshot, csi, timestamps, status=status, now_epoch=now_epoch

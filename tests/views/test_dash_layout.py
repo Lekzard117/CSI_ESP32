@@ -26,7 +26,7 @@ REQUIRED_IDS = (
 )
 
 
-def _payload(status: str = "ok", age: float = 0.2, port: str = "/dev/ttyUSB0") -> dict:
+def _payload(status: str = "ok", age: float = 0.2, port: str = "/dev/ttyACM0") -> dict:
     """Snapshot de ejemplo válido contra ``view-snapshot.schema.json``."""
     if status == "no_data":
         return {
@@ -115,7 +115,7 @@ def test_callback_reports_configured_port_and_api():
 
     app.view_update(0, None, None)
 
-    assert fetcher.calls == [("http://localhost:5000", "/dev/ttyUSB0")]
+    assert fetcher.calls == [("http://localhost:5000", "/dev/ttyACM0")]
 
 
 # --------------------------------------------------------------------------- #

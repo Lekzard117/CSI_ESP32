@@ -23,6 +23,7 @@ METRIC_KEYS = (
     "dt_mean_ms",
     "dt_std_ms",
     "gap_count",
+    "wrap_count",
 )
 
 

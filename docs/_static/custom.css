@@ -1,0 +1,8 @@
+/* Ajustes menores para la documentación de CSI-ESP. */
+.sidebar-brand-text {
+    font-weight: 700;
+}
+
+table.docutils {
+    font-size: 0.92rem;
+}

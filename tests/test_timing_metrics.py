@@ -33,6 +33,7 @@ def test_empty_sequence_returns_zeros():
         "dt_mean_ms": 0.0,
         "dt_std_ms": 0.0,
         "gap_count": 0,
+        "wrap_count": 0,
     }
 
 
@@ -42,6 +43,7 @@ def test_single_frame_returns_zeros():
         "dt_mean_ms": 0.0,
         "dt_std_ms": 0.0,
         "gap_count": 0,
+        "wrap_count": 0,
     }
 
 
@@ -77,6 +79,30 @@ def test_wrap_is_unwrapped_and_keeps_rate_positive():
     assert metrics["dt_std_ms"] >= 0.0
     # El salto de wrap se trata como un hueco de 100 ms, no como un dt negativo.
     assert metrics["gap_count"] == 2
+    assert metrics["wrap_count"] == 1
+
+
+def test_wrap_uses_recent_cadence_when_available():
+    # Tres intervalos regulares de 10 ms permiten estimar el salto del wrap.
+    wrapped = [10.0, 10.01, 10.02, 10.03, 0.5, 0.51]
+
+    unwrapped = unwrap_timestamps(wrapped)
+
+    assert unwrapped[4] == pytest.approx(10.04, abs=1e-9)
+    assert unwrapped[5] == pytest.approx(10.05, abs=1e-9)
+    assert unwrapped == sorted(unwrapped)
+    assert temporal_metrics(wrapped)["wrap_count"] == 1
+
+
+def test_multiple_wraps_are_counted():
+    # Tras el primer reinicio el contador vuelve a subir; un segundo reinicio
+    # posterior también se detecta.
+    wrapped = [10.0, 10.01, 10.02, 10.03, 0.5, 10.5, 20.5, 30.5, 0.1, 0.11]
+
+    unwrapped = unwrap_timestamps(wrapped)
+
+    assert unwrapped == sorted(unwrapped)
+    assert temporal_metrics(wrapped)["wrap_count"] == 2
 
 
 def test_small_out_of_order_is_not_treated_as_wrap():

@@ -148,7 +148,7 @@ class TestCreateReaders:
         with patch.dict("os.environ", {}, clear=True):
             readers = create_readers()
             assert len(readers) == 1
-            assert readers[0].port == "/dev/ttyUSB0"
+            assert readers[0].port == "/dev/ttyACM0"
             assert readers[0].baud == 921600
 
     def test_multi_port(self):

@@ -81,26 +81,48 @@ def test_savgol_smooths_without_phase_shift():
     assert np.abs(smoothed[150, 0] - sig[150, 0]) < 0.05
 
 
-def test_agc_compensation_uses_reported_hardware_gain():
+def test_agc_compensation_is_relative_to_the_baseline():
     amp = np.ones((4, 8))
     gains_db = np.array([0.0, 20.0, 40.0, 60.0])
 
-    corrected = agc_compensation(amp, agc_gains=gains_db)
+    corrected = agc_compensation(amp, agc_gains=gains_db, baseline_db=0.0)
 
     assert corrected.shape == amp.shape
     assert np.all(np.isfinite(corrected))
-    # rho = 10 ** (-gain_db / 20); the frame with 0 dB stays equal to 1.
+    # rho = 10 ** (-(gain_db - baseline) / 20); frame with baseline gain stays 1.
     assert np.allclose(corrected[:, 0], [1.0, 0.1, 0.01, 0.001], atol=1e-12)
     # All subcarriers of a frame receive the same factor (no shape distortion).
     assert np.allclose(corrected, corrected[:, [0]])
+
+
+def test_agc_compensation_defaults_to_the_window_median_gain():
+    amp = np.ones((4, 3))
+    gains_db = np.array([0.0, 20.0, 40.0, 60.0])  # median = 30 dB
+
+    corrected = agc_compensation(amp, agc_gains=gains_db)
+
+    expected = 10.0 ** (-(gains_db - 30.0) / 20.0)
+    assert np.allclose(corrected[:, 0], expected, atol=1e-12)
 
 
 def test_agc_compensation_without_gain_leaves_data_untouched():
     amp = np.arange(12, dtype=float).reshape(3, 4)
 
     assert np.array_equal(agc_compensation(amp), amp)
-    nan_gains = np.array([np.nan, -1.0, 0.0])
-    assert np.array_equal(agc_compensation(amp, agc_gains=nan_gains), amp)
+    assert np.array_equal(
+        agc_compensation(amp, agc_gains=np.array([np.nan, np.nan, np.nan])),
+        amp,
+    )
+
+
+def test_agc_compensation_skips_frames_with_missing_gain():
+    amp = np.ones((3, 2))
+    gains_db = np.array([np.nan, 10.0, 20.0])
+
+    corrected = agc_compensation(amp, agc_gains=gains_db, baseline_db=0.0)
+
+    assert corrected[0, 0] == 1.0
+    assert np.allclose(corrected[1:, 0], [10.0 ** -0.5, 10.0 ** -1.0])
 
 
 def test_frame_energy_normalization_is_opt_in():
@@ -128,6 +150,25 @@ def test_remove_dc_subcarrier_is_safe_for_narrow_matrices():
     amp = np.arange(10, dtype=float).reshape(2, 5)
 
     assert np.array_equal(remove_dc_subcarrier(amp), amp)
+
+
+def test_remove_dc_subcarrier_is_idempotent_at_trimmed_width():
+    amp = np.arange(53, dtype=float).reshape(1, 53)
+
+    once = remove_dc_subcarrier(amp)
+    twice = remove_dc_subcarrier(once)
+
+    assert once.shape == (1, 52)
+    assert np.array_equal(twice, once)
+
+
+def test_remove_dc_subcarrier_uses_64_column_dc_index():
+    amp = np.arange(64, dtype=float).reshape(1, 64)
+
+    cleaned = remove_dc_subcarrier(amp)
+
+    assert cleaned.shape == (1, 63)
+    assert np.array_equal(cleaned, np.delete(amp, 32, axis=1))
 
 
 def test_subcarrier_selection_excludes_dc_before_ranking():

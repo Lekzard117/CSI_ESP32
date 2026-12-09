@@ -39,25 +39,43 @@ def get_amplitude(data: "Array") -> Array:
     return np.abs(np.squeeze(data))
 
 
-def agc_compensation(data: Array, agc_gains: Array | None = None) -> Array:
-    """Stage 2: undo the receiver's hardware AGC using the reported gain.
+def agc_compensation(
+    data: Array,
+    agc_gains: Array | None = None,
+    *,
+    baseline_db: float | None = None,
+) -> Array:
+    """Stage 2: undo receiver gain *changes* relative to a baseline.
 
-    The ESP32 reports ``agc_gain`` (dB) for every frame. A gain step multiplies
-    every subcarrier of that frame by ``10 ** (gain_db / 20)``, so the inverse
-    factor ``10 ** (-gain_db / 20)`` removes it while preserving the relative
-    power between frames (and therefore the motion signal).
+    The ESP32 reports the current ``agc_gain`` (dB) for every frame. What
+    affects the CSI is the difference with respect to a reference gain, not
+    the absolute value: a frame captured 3 dB above the baseline was amplified
+    by ``10 ** (3 / 20)`` and must be divided by that factor. Applying the
+    absolute gain would attenuate a 50 dB frame by five orders of magnitude.
 
     Parameters
     ----------
     data:
         Amplitude matrix ``(n_frames, n_subcarriers)``.
     agc_gains:
-        Per-frame hardware gain in dB, shape ``(n_frames,)``. ``None``, ``NaN``
-        or non-positive gains are treated as "no gain information": that frame
-        is left untouched instead of being guessed.
+        Per-frame AGC gain in dB, shape ``(n_frames,)``. Frames with ``NaN``
+        are left untouched instead of being guessed.
+    baseline_db:
+        Reference gain. When omitted, the median of the usable gains in the
+        window is used. Pass an explicit value to reuse a baseline measured on
+        a calibration capture.
 
     Notes
     -----
+    This is the same relative correction performed by Espressif's
+    ``esp_csi_gain_ctrl`` component (record a gain baseline, then compensate).
+
+    The stage is off by default (``PIPELINE_COMPENSATE_AGC=0``). With the
+    current firmware, raw amplitude is already independent of the reported
+    gain (correlation ~0 on static captures), so enabling this stage adds
+    variation instead of removing it. Keep it off unless a capture proves the
+    firmware emits uncompensated I/Q.
+
     This stage deliberately does **not** normalise by frame energy. That would
     also erase real power changes caused by motion; use
     :func:`frame_energy_normalization` explicitly if that is what you want.
@@ -73,9 +91,16 @@ def agc_compensation(data: Array, agc_gains: Array | None = None) -> Array:
             f"{gains.size} gains for {data.shape[0]} frames"
         )
 
+    usable = np.isfinite(gains)
+    if not np.any(usable):
+        return data
+
+    baseline = baseline_db
+    if baseline is None:
+        baseline = float(np.median(gains[usable]))
+
     rho = np.ones_like(gains)
-    usable = np.isfinite(gains) & (gains > 0.0)
-    rho[usable] = 10.0 ** (-gains[usable] / 20.0)
+    rho[usable] = 10.0 ** (-(gains[usable] - baseline) / 20.0)
     return data * rho[:, None]
 
 
@@ -137,16 +162,35 @@ def savgol_filter(data: Array, window_length: int = 15, polyorder: int = 3) -> A
 # no información del canal, y añade una columna de varianza nula al pipeline.
 DC_SUBCARRIER_INDEX = 26
 
+# La posición depende del ancho de la matriz: 64 subportadoras crudas dejan el
+# DC en el índice 32; tras las guardas (53 columnas) queda en el 26.
+DC_INDEX_BY_WIDTH = {64: 32, 53: DC_SUBCARRIER_INDEX}
 
-def remove_dc_subcarrier(data: Array) -> Array:
-    """Stage 5a: drop the hardware DC subcarrier (index 26 after trimming).
+# 52 columnas significan que el DC ya se eliminó. Volver a borrar en ese ancho
+# quitaría una subportadora útil, así que la etapa debe ser idempotente.
+DC_REMOVED_WIDTH = 52
 
-    Some captures only expose fewer columns (e.g. synthetic tests); in that
-    case the matrix is returned unchanged.
+
+def remove_dc_subcarrier(data: Array, dc_index: int | None = None) -> Array:
+    """Stage 5a: drop the hardware DC subcarrier.
+
+    The DC bin is at column 32 for the 64 raw subcarriers and at column 26 once
+    the 6/5 guard bands are trimmed (53 columns). A matrix that already has 52
+    columns is returned unchanged, so applying the stage twice is safe.
     """
     data = np.asarray(data)
-    if data.ndim == 2 and data.shape[1] > DC_SUBCARRIER_INDEX:
-        data = np.delete(data, 26, axis=1)
+    if data.ndim != 2:
+        return data
+
+    width = data.shape[1]
+    if width == DC_REMOVED_WIDTH:
+        return data
+
+    if dc_index is None:
+        dc_index = DC_INDEX_BY_WIDTH.get(width, DC_SUBCARRIER_INDEX)
+
+    if width > dc_index:
+        data = np.delete(data, dc_index, axis=1)
     return data
 
 
