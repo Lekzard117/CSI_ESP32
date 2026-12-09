@@ -3,11 +3,15 @@
 Un CsiLine crudo (lista de ints I/Q intercalados) se convierte en un
 CsiFrame con un vector complejo de 64 subportadoras y su amplitud.
 
-rssi	Diagnóstico	✅ Sí, filtrar
-noise_floor	Diagnóstico	⚠️ Puede omitirse
-rate, mcs, bandwidth, sig_mode, rx_state, ant, type	Constantes	✅ Sí, descartar
-smoothing, not_sounding, aggregation, stbc, fec_coding, sgi	Constantes	✅ Sí, descartar
-ampdu_cnt, secondary_channel	Diagnóstico	✅ Sí, descartar
+Campos del ``CsiLine`` crudo y su tratamiento:
+
+- ``rssi``: diagnóstico, se conserva para filtrar.
+- ``noise_floor``: diagnóstico, puede omitirse.
+- ``rate``, ``mcs``, ``bandwidth``, ``sig_mode``, ``rx_state``, ``ant``,
+  ``type``: constantes, se descartan.
+- ``smoothing``, ``not_sounding``, ``aggregation``, ``stbc``,
+  ``fec_coding``, ``sgi``: constantes, se descartan.
+- ``ampdu_cnt``, ``secondary_channel``: diagnóstico, se descartan.
 """
 from __future__ import annotations
 
@@ -63,8 +67,10 @@ class CsiFrame:
     ) -> "CsiFrame":
         """Convierte la lista cruda [imag0, real0, imag1, real1, ...] a complejo.
 
-        El firmware ESP32-CSI-Tool emite pares I/Q con el imaginario primero:
+        El firmware ESP32-CSI-Tool emite pares I/Q con el imaginario primero::
+
             [Q0, I0, Q1, I1, ..., Q63, I63]
+
         por lo que reconstruimos z = I + jQ tomando índices impares como real
         e índices pares como imaginario.
 

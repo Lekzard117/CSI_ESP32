@@ -24,7 +24,7 @@ from flask_serial import create_app
 from flask_serial.views.dash_app import create_dash_app
 from flask_serial.views.source import CsiWindowViewSource
 
-SERIAL_PORT = "/dev/ttyUSB0"
+SERIAL_PORT = "/dev/ttyACM0"
 
 # Rutas que ya existían antes de esta misión. Cualquier ruta nueva debe ser de
 # solo lectura y no puede parecer un control de adquisición.

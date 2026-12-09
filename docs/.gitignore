@@ -1,0 +1,8 @@
+# Salida de compilación de Sphinx
+_build/
+
+# RST generado automáticamente por sphinx-autoapi
+api/autoapi/
+
+# Caché de doctrees
+.doctrees/

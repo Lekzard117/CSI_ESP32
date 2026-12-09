@@ -23,7 +23,7 @@ DEFAULT_API_URL = "http://localhost:5000"
 DEFAULT_POLL_MS = 500
 MIN_POLL_MS = 100
 MAX_POLL_MS = 5000
-DEFAULT_SERIAL_PORT = "/dev/ttyUSB0"
+DEFAULT_SERIAL_PORT = "/dev/ttyACM0"
 HTTP_TIMEOUT_SECONDS = 1.0
 
 Fetcher = Callable[[str, str], dict[str, Any]]

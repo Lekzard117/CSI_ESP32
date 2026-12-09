@@ -89,8 +89,12 @@ class SerialReader:
             raw_bytes, self._buffer = self._buffer.split(b"\n", 1)
             raw_str = raw_bytes.decode("utf-8", errors="replace").strip()
 
+            # Línea vacía: separación normal del stream, no es un error.
+            if not raw_str:
+                continue
+
             # Línea demasiado corta → basura, contar pero no loggear
-            if not raw_str or len(raw_str) < 20:
+            if len(raw_str) < 20:
                 self.error_count += 1
                 self._errors_since_log += 1
                 continue

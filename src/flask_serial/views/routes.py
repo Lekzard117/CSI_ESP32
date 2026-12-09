@@ -16,7 +16,7 @@ from flask_serial.views.source import CsiWindowViewSource, ViewSource
 
 bp = Blueprint("views", __name__, url_prefix="/views")
 
-DEFAULT_SERIAL_PORT = "/dev/ttyUSB0"
+DEFAULT_SERIAL_PORT = "/dev/ttyACM0"
 SOURCE_EXTENSION_KEY = "csi_view_source"
 
 logger = logging.getLogger(__name__)

@@ -113,7 +113,7 @@ def test_warming_up_keeps_real_frames_without_padding():
 
     assert dto.status is FreshnessStatus.WARMING_UP
     assert dto.shape == (2, 3)
-    assert payload["port"] == "/dev/ttyUSB0"
+    assert payload["port"] == "/dev/ttyACM0"
     assert len(payload["amplitudes"]) == 2
     assert all(len(row) == 3 for row in payload["amplitudes"])
     assert dto.warnings == ()

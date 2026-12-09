@@ -1,7 +1,7 @@
 """Contrato de datos inmutable para la vista en vivo.
 
 La vista observa el vector I/Q parseado tal como se publica y deriva la
-amplitud cruda |I+jQ| de ese mismo vector. No aplica calibración propia.
+amplitud cruda ``|I+jQ|`` de ese mismo vector. No aplica calibración propia.
 """
 from __future__ import annotations
 

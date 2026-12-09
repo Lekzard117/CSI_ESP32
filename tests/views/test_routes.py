@@ -39,7 +39,7 @@ SCHEMA_PATH = (
 FORBIDDEN_VIEW_TERMS = ("start", "stop", "reset", "settime", "configure", "control")
 
 
-def _snapshot(status: FreshnessStatus, port: str = "/dev/ttyUSB0") -> ViewSnapshot:
+def _snapshot(status: FreshnessStatus, port: str = "/dev/ttyACM0") -> ViewSnapshot:
     """Construye un DTO válido para cada estado del contrato."""
     if status is FreshnessStatus.NO_DATA:
         return ViewSnapshot(
@@ -145,8 +145,8 @@ def test_default_port_and_required_keys(app, client):
     assert response.status_code == 200
     payload = response.get_json()
     _assert_schema(payload)
-    assert fake.ports == ["/dev/ttyUSB0"]
-    assert payload["port"] == "/dev/ttyUSB0"
+    assert fake.ports == ["/dev/ttyACM0"]
+    assert payload["port"] == "/dev/ttyACM0"
 
 
 def test_explicit_port_is_forwarded_verbatim(app, client):

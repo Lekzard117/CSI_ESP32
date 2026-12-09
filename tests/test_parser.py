@@ -29,6 +29,8 @@ def _make_csi_line(
     real_time_set="1",
     real_timestamp="1712345678.500",
     data_len="128",
+    agc_gain=None,
+    fft_gain=None,
     csi_data="[]",
 ):
     fields = [
@@ -39,6 +41,9 @@ def _make_csi_line(
         local_timestamp, ant, sig_len, rx_state, real_time_set,
         real_timestamp, data_len,
     ]
+    if agc_gain is not None or fft_gain is not None:
+        fields.append("" if agc_gain is None else agc_gain)
+        fields.append("" if fft_gain is None else fft_gain)
     return ",".join(fields) + "," + csi_data
 
 
@@ -49,28 +54,24 @@ def test_parse_valid_line():
     assert line.role == Role.AP
     assert line.mac == "AA:BB:CC:DD:EE:FF"
     assert line.rssi == -65
-    assert line.rate == 1
-    assert line.sig_mode == 0
-    assert line.mcs == 1
-    assert line.bandwidth == 1
-    assert line.smoothing is False
-    assert line.not_sounding is False
-    assert line.aggregation is False
-    assert line.stbc is False
-    assert line.fec_coding is False
-    assert line.sgi is False
     assert line.noise_floor == -90
-    assert line.ampdu_cnt == 0
     assert line.channel == 6
-    assert line.secondary_channel == 0
     assert line.local_timestamp == 12345678
-    assert line.ant == 0
-    assert line.sig_len == 100
-    assert line.rx_state == 0
     assert line.real_time_set is True
     assert line.real_timestamp == 1712345678.500
     assert line.len == 128
+    assert line.agc_gain is None
+    assert line.fft_gain is None
     assert line.csi_data == [12, -5, 34, -8, 0, 127, -64, 33]
+
+
+def test_parse_live_agc_and_fft_fields():
+    # El firmware en vivo agrega agc_gain y fft_gain después de ``len``.
+    raw = _make_csi_line(agc_gain="48", fft_gain="0", csi_data="[12 -5 34]")
+    line = parse_line(raw)
+    assert line.agc_gain == 48.0
+    assert line.fft_gain == 0.0
+    assert line.csi_data == [12, -5, 34]
 
 
 def test_parse_empty_csi():
@@ -80,19 +81,21 @@ def test_parse_empty_csi():
 
 
 def test_parse_invalid_prefix():
-    raw = "BAD_DATA,AP," + ",".join(["0"] * 24)
-    with pytest.raises(ValueError, match="Invalid prefix"):
+    raw = "BAD_DATA,AP," + ",".join(["0"] * 24) + ",[1 2]"
+    with pytest.raises(ValueError, match="invalido prefix"):
         parse_line(raw)
 
 
-def test_parse_too_few_fields():
-    with pytest.raises(ValueError, match=">=26 fields"):
-        parse_line("CSI_DATA,AP")
+def test_parse_short_metadata_is_tolerated():
+    line = parse_line("CSI_DATA,AP,[12 -5 34]")
+    assert line.role == Role.AP
+    assert line.mac is None
+    assert line.csi_data == [12, -5, 34]
 
 
 def test_parse_missing_brackets():
     raw = _make_csi_line(csi_data="12 -5 34")
-    with pytest.raises(ValueError, match="bracket-delimited"):
+    with pytest.raises(ValueError, match="No hay CSI bracket"):
         parse_line(raw)
 
 

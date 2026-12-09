@@ -157,4 +157,5 @@ class AcquisitionWorker:
             "dt_mean_ms": window_stats["dt_mean_ms"],
             "dt_std_ms": window_stats["dt_std_ms"],
             "gap_count": window_stats["gap_count"],
+            "wrap_count": window_stats["wrap_count"],
         }
